@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F8F9FC">
+  <title>뚜티 팀 초대</title>
+  <style>
+    @font-face {
+      font-family: "Black Han Sans";
+      src: url("assets/BlackHanSans-Regular.ttf") format("truetype");
+      font-display: swap;
+    }
+    :root {
+      color-scheme: light;
+      --blue: #2F6BFF;
+      --deep: #1D4FD8;
+      --ink: #15171C;
+      --muted: #5E6372;
+      --wash: #F0F4FF;
+      --line: #E4E8F2;
+      --surface: #FFFFFF;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 18px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background: #F8F9FC;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      line-height: 1.5;
+    }
+    main {
+      width: min(100%, 460px);
+      padding: clamp(24px, 7vw, 40px);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: var(--surface);
+      text-align: center;
+      box-shadow: 0 12px 36px rgba(20, 32, 65, .07);
+    }
+    .icon { width: 88px; height: 88px; border-radius: 20px; object-fit: cover; }
+    h1 { margin: 18px 0 24px; color: var(--deep); font: 30px "Black Han Sans", sans-serif; }
+    .code-card { padding: 18px; border-radius: 18px; background: var(--wash); }
+    .code-label { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+    #invite-code { margin: 0; color: var(--deep); font-size: 25px; font-weight: 750; letter-spacing: .08em; }
+    .button {
+      width: 100%;
+      min-height: 52px;
+      margin-top: 14px;
+      padding: 12px 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 15px;
+      color: #fff;
+      background: var(--blue);
+      font: inherit;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .button.secondary { color: var(--deep); background: var(--wash); }
+    .install { margin: 22px 0 0; color: var(--muted); font-size: 14px; }
+    .install a { color: var(--deep); font-weight: 650; }
+    #status { min-height: 1.5em; margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+    #status.error { color: #B42318; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="icon" src="assets/ttuti-app-icon-blue.png" alt="뚜티 앱 아이콘">
+    <h1>뚜티 팀 초대</h1>
+    <section class="code-card" aria-label="초대 코드">
+      <p class="code-label">초대 코드</p>
+      <p id="invite-code">확인 중</p>
+    </section>
+    <a id="open-app" class="button" href="#">뚜티 앱에서 열기</a>
+    <button id="copy-code" class="button secondary" type="button">코드 복사</button>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p class="install">앱이 없나요? <span id="install-link">준비 중</span></p>
+  </main>
+  <script>
+    const appInstallURL = "";
+    const params = new URLSearchParams(window.location.search);
+    const rawCode = params.get("c") || "";
+    const code = rawCode.toUpperCase().replace(/[\s-]/g, "");
+    const validCode = /^[A-HJ-NP-Z2-9]{8}$/.test(code);
+    const status = document.getElementById("status");
+    const codeView = document.getElementById("invite-code");
+    const openButton = document.getElementById("open-app");
+    const copyButton = document.getElementById("copy-code");
+    const installView = document.getElementById("install-link");
+
+    if (!validCode) {
+      codeView.textContent = "초대 코드를 확인할 수 없어요";
+      status.textContent = "잘못된 초대 링크예요";
+      status.classList.add("error");
+      openButton.setAttribute("aria-disabled", "true");
+      openButton.removeAttribute("href");
+      copyButton.disabled = true;
+    } else {
+      const formattedCode = `${code.slice(0, 4)}-${code.slice(4)}`;
+      const appURL = `ttuti://join?code=${encodeURIComponent(formattedCode)}`;
+      codeView.textContent = formattedCode;
+      openButton.href = appURL;
+      openButton.addEventListener("click", () => { status.textContent = "뚜티 앱을 여는 중이에요."; });
+      copyButton.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(formattedCode);
+          status.textContent = "초대 코드를 복사했어요.";
+        } catch {
+          status.textContent = "코드를 길게 눌러 복사해 주세요.";
+        }
+      });
+      window.setTimeout(() => { window.location.href = appURL; }, 250);
+    }
+
+    if (appInstallURL) {
+      const link = document.createElement("a");
+      link.href = appInstallURL;
+      link.textContent = "앱 설치하기";
+      installView.replaceWith(link);
+    }
+  </script>
+</body>
+</html>

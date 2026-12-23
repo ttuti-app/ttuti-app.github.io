@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>뚜티 음악인 프로필</title>
+  <style>
+    @font-face { font-family: "Black Han Sans"; src: url("assets/BlackHanSans-Regular.ttf") format("truetype"); font-display: swap; }
+    :root { color-scheme: light; --blue: #2F6BFF; --deep: #1D4FD8; --ink: #15171C; --muted: #5E6372; --wash: #F0F4FF; --line: #E4E8F2; --surface: #FFFFFF; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: #F8F9FC; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; line-height: 1.55; }
+    .page { width: min(100% - 32px, 760px); margin: 0 auto; padding: 24px 0 48px; }
+    header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+    header img { width: 44px; height: 44px; object-fit: contain; }
+    header strong { font: 30px "Black Han Sans", sans-serif; color: var(--deep); }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: clamp(20px, 5vw, 36px); box-shadow: 0 10px 32px rgba(20, 32, 65, .05); }
+    .identity { display: flex; align-items: center; gap: 20px; }
+    .portrait { width: 112px; height: 112px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--wash); color: var(--deep); font-size: 44px; }
+    h1 { margin: 0; font: clamp(28px, 7vw, 38px) "Black Han Sans", sans-serif; }
+    .sub { margin: 6px 0 0; color: var(--muted); }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .tag { padding: 6px 12px; border-radius: 999px; color: var(--deep); background: var(--wash); font-size: 14px; }
+    .tabs { display: flex; gap: 8px; margin: 24px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+    .tabs button { flex: none; border: 0; border-radius: 999px; padding: 10px 16px; color: var(--muted); background: transparent; font: inherit; cursor: pointer; }
+    .tabs button[aria-selected="true"] { color: #fff; background: var(--blue); }
+    .panel { min-height: 112px; }
+    .panel h2 { margin: 0 0 10px; font-size: 19px; }
+    .panel p { margin: 0 0 12px; color: var(--muted); }
+    .items { margin: 0; padding-left: 20px; }
+    .items li { margin: 8px 0; overflow-wrap: anywhere; }
+    a { color: var(--deep); }
+    .notice { padding: 14px 16px; border-radius: 16px; background: var(--wash); color: var(--deep); }
+    .status { margin: 22px 0 0; text-align: center; color: var(--muted); }
+    .loading { text-align: center; padding: 36px 8px; color: var(--muted); }
+    .hidden { display: none !important; }
+    footer { margin-top: 24px; text-align: center; color: var(--muted); font-size: 13px; }
+    footer a { margin: 0 8px; }
+    @media (max-width: 480px) { .identity { align-items: flex-start; gap: 14px; } .portrait { width: 78px; height: 78px; font-size: 32px; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header><img src="assets/ttuti-mascot.png" alt="뚜티 마스코트"><strong>뚜티</strong></header>
+    <section id="profile" class="card hidden" aria-live="polite">
+      <div class="identity">
+        <div class="portrait" aria-label="프로필 사진 자리">♪</div>
+        <div><h1 id="name">음악인</h1><p id="region" class="sub"></p></div>
+      </div>
+      <div id="tags" class="tags"></div>
+      <nav class="tabs" aria-label="프로필 정보">
+        <button type="button" data-tab="career" aria-selected="true">경력</button>
+        <button type="button" data-tab="works" aria-selected="false">작품</button>
+        <button type="button" data-tab="booking" aria-selected="false">섭외 정보</button>
+      </nav>
+      <section id="panel" class="panel" aria-live="polite"></section>
+      <p class="notice">뚜티 앱에서 문의할 수 있어요.</p>
+      <!-- TODO: 공개 앱 링크가 정해지면 이 안내에 연결합니다. -->
+    </section>
+    <section id="loading" class="card loading" role="status">공개 프로필을 확인하고 있어요.</section>
+    <footer><a href="privacy.html">개인정보 처리방침</a></footer>
+  </main>
+  <script>
+    const projectURL = "https://wdwuejsjkbsvqnvzfqek.supabase.co";
+    const publishableKey = "sb_publishable_2QysoJ-AKvvUWBS94y4bdg_tn4k1cm6";
+    const profileElement = document.querySelector("#profile");
+    const loadingElement = document.querySelector("#loading");
+    let profileData;
+
+    function values(value) { return Array.isArray(value) ? value.filter(item => typeof item === "string" && item.trim()) : []; }
+    function setText(element, value) { element.textContent = typeof value === "string" ? value : ""; }
+    function addList(parent, items) {
+      parent.replaceChildren();
+      if (!items.length) { const empty = document.createElement("p"); empty.textContent = "공개된 정보가 아직 없어요."; parent.append(empty); return; }
+      const list = document.createElement("ul"); list.className = "items";
+      for (const item of items) { const row = document.createElement("li"); row.textContent = item; list.append(row); }
+      parent.append(list);
+    }
+    function renderTab(tab) {
+      const panel = document.querySelector("#panel");
+      panel.replaceChildren();
+      document.querySelectorAll(".tabs button").forEach(button => button.setAttribute("aria-selected", String(button.dataset.tab === tab)));
+      const heading = document.createElement("h2");
+      const body = document.createElement("div");
+      if (tab === "works") {
+        heading.textContent = "작품";
+        const links = values(profileData.work_links).map((value, index) => {
+          try { const url = new URL(value); if (!["http:", "https:"].includes(url.protocol)) return `작품 ${index + 1}`; const link = document.createElement("a"); link.href = url.href; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = value; return link; } catch { return value; }
+        });
+        body.replaceChildren();
+        if (!links.length) { const empty = document.createElement("p"); empty.textContent = "공개된 작품이 아직 없어요."; body.append(empty); }
+        else { const list = document.createElement("ul"); list.className = "items"; for (const item of links) { const row = document.createElement("li"); if (item instanceof Node) row.append(item); else row.textContent = item; list.append(row); } body.append(list); }
+      } else if (tab === "booking") {
+        heading.textContent = "섭외 정보";
+        const items = [...values(profileData.ensemble), ...values(profileData.event_types)];
+        if (profileData.minimum_fee != null || profileData.maximum_fee != null) items.push(`참고 페이 ${profileData.minimum_fee ?? ""}~${profileData.maximum_fee ?? ""}원`);
+        addList(body, items);
+      } else {
+        heading.textContent = "경력";
+        addList(body, [...values(profileData.career), ...values(profileData.honors)]);
+      }
+      panel.append(heading, body);
+    }
+
+    async function loadProfile() {
+      const handle = new URLSearchParams(location.search).get("u")?.trim() ?? "";
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(handle)) { loadingElement.textContent = "공개 프로필을 찾을 수 없어요."; return; }
+      const params = new URLSearchParams({ select: "handle,display_name,instruments,genres,region,ensemble,event_types,career,honors,work_links,minimum_fee,maximum_fee", handle: `eq.${handle}`, search_public: "eq.true", limit: "1" });
+      try {
+        const response = await fetch(`${projectURL}/rest/v1/public_profiles?${params}`, { headers: { apikey: publishableKey, Authorization: `Bearer ${publishableKey}`, Accept: "application/json" } });
+        if (!response.ok) throw new Error("profile request failed");
+        const rows = await response.json();
+        if (!Array.isArray(rows) || !rows.length || rows[0].search_public === false) { loadingElement.textContent = "공개 프로필을 찾을 수 없어요."; return; }
+        profileData = rows[0];
+        setText(document.querySelector("#name"), profileData.display_name || "음악인");
+        setText(document.querySelector("#region"), profileData.region || "");
+        const tags = document.querySelector("#tags");
+        tags.replaceChildren();
+        for (const item of [...values(profileData.instruments), ...values(profileData.genres)]) { const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = item; tags.append(tag); }
+        document.querySelectorAll(".tabs button").forEach(button => button.addEventListener("click", () => renderTab(button.dataset.tab)));
+        renderTab("career");
+        loadingElement.classList.add("hidden");
+        profileElement.classList.remove("hidden");
+      } catch {
+        loadingElement.textContent = "공개 프로필을 불러오지 못했어요. 잠시 뒤 다시 확인해 주세요.";
+      }
+    }
+    loadProfile();
+  </script>
+</body>
+</html>
