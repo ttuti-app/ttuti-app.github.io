@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>뚜티 섭외 요청</title>
+  <style>
+    @font-face { font-family: "Black Han Sans"; src: url("assets/BlackHanSans-Regular.ttf") format("truetype"); font-display: swap; }
+    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; color: #15171C; background: #F8F9FC; }
+    * { box-sizing: border-box; }
+    body { max-width: 760px; margin: 0 auto; padding: 28px 20px 48px; line-height: 1.55; }
+    h1 { margin: 20px 0 8px; color: #1D4FD8; font: 32px "Black Han Sans", sans-serif; }
+    .intro { margin: 0 0 20px; color: #5E6372; }
+    main { padding: 24px; border: 1px solid #E4E8F2; border-radius: 20px; background: #fff; }
+    .mascot { display: block; width: 92px; height: 92px; object-fit: contain; margin: 12px auto 4px; }
+    .recipient { padding: 12px 14px; border-radius: 12px; background: #F0F4FF; color: #1D4FD8; font-weight: 700; }
+    form { display: grid; gap: 14px; }
+    label { display: grid; gap: 6px; font-weight: 650; }
+    label small { color: #5E6372; font-weight: 400; }
+    input, select, textarea { width: 100%; min-height: 44px; border: 1px solid #C8CFDE; border-radius: 10px; padding: 10px 12px; color: #15171C; background: #fff; font: inherit; }
+    textarea { min-height: 108px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: 3px solid #B8CCFF; outline-offset: 2px; }
+    .optional { color: #5E6372; font-weight: 400; }
+    .consent { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; }
+    .consent input { width: 20px; min-height: 20px; margin: 3px 0 0; }
+    a { color: #1D4FD8; }
+    button { min-height: 48px; border: 0; border-radius: 12px; background: #1D4FD8; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .status { min-height: 24px; color: #5E6372; }
+    .success { padding: 18px; border-radius: 12px; background: #E7F4EE; color: #154B35; }
+    .hidden { display: none !important; }
+    .honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+    @media (max-width: 520px) { body { padding: 20px 14px 36px; } main { padding: 18px; } }
+  </style>
+</head>
+<body>
+  <a href="profile.html">뚜티 프로필</a>
+  <img class="mascot" src="assets/ttuti-mascot.png" alt="뚜티 마스코트">
+  <h1>섭외 요청</h1>
+  <p class="intro">원하는 음악과 행사 조건을 적어 주세요. 뚜티가 요청을 전달할게요.</p>
+  <main>
+    <p id="recipient" class="recipient" aria-live="polite">뚜티에게 연주자를 추천해 달라고 요청해요.</p>
+    <form id="booking-form">
+      <label class="honeypot" aria-hidden="true">회사 웹사이트<input name="website" tabindex="-1" autocomplete="off"></label>
+      <label>기관·회사명 <span class="optional">(선택)</span><input name="organization_name" maxlength="120" autocomplete="organization"></label>
+      <label>담당자 이름<input name="contact_name" maxlength="80" autocomplete="name" required></label>
+      <label>연락 이메일<input name="contact_email" type="email" maxlength="254" autocomplete="email" required></label>
+      <label>연락처 <span class="optional">(선택)</span><input name="contact_phone" type="tel" maxlength="40" autocomplete="tel"></label>
+      <label>행사 유형<select name="event_type" required>
+        <option value="">선택해 주세요</option>
+        <option>지역 축제</option><option>공공기관 행사</option><option>기업 행사</option>
+        <option>결혼식·폐백</option><option>외국인 대상 행사</option><option>교육·체험</option><option>개인 행사</option>
+      </select></label>
+      <label>행사 날짜<input name="event_date" type="date" required></label>
+      <label>시작 시간<input name="start_time" type="time" required></label>
+      <label>장소 <small>시·군·구를 적어 주세요</small><input name="location" maxlength="200" placeholder="예: 서울 종로구" required></label>
+      <label>예산 범위<select name="budget_range">
+        <option value="">아직 정하지 않았어요</option>
+        <option>30만원 미만</option><option>30만~50만원</option><option>50만~100만원</option><option>100만원 이상</option><option>협의</option>
+      </select></label>
+      <label>원하는 편성·장르<input name="desired_lineup" maxlength="240" placeholder="예: 가야금·대금, 국악 실내악" required></label>
+      <label>전하고 싶은 말<textarea name="message" maxlength="2000" placeholder="행사 분위기나 필요한 내용을 적어 주세요."></textarea></label>
+      <label class="consent"><input name="consent" type="checkbox" required><span>섭외 요청 처리에 필요한 개인정보 수집·이용에 동의합니다. <a href="privacy.html">개인정보 처리방침</a>을 확인해 주세요.</span></label>
+      <button id="submit-button" type="submit">요청 보내기</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </form>
+    <div id="success" class="success hidden" role="status" aria-live="polite">요청을 보냈어요. 연주자가 답장을 준비하면 입력하신 연락처로 연락할 수 있어요.</div>
+  </main>
+  <script>
+    const SUPABASE_URL = "https://wdwuejsjkbsvqnvzfqek.supabase.co";
+    const PUBLISHABLE_KEY = "sb_publishable_2QysoJ-AKvvUWBS94y4bdg_tn4k1cm6";
+    const form = document.querySelector("#booking-form");
+    const statusElement = document.querySelector("#status");
+    const submitButton = document.querySelector("#submit-button");
+    const artistValue = new URLSearchParams(location.search).get("artist")?.trim() ?? "";
+    const artistHandle = /^[A-Za-z0-9_]{3,20}$/u.test(artistValue) ? artistValue : null;
+    document.querySelector("#recipient").textContent = artistHandle
+      ? "선택한 음악인에게 섭외 요청을 보내요."
+      : "뚜티에게 연주자를 추천해 달라고 요청해요.";
+    const todayKorea = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+    form.elements.event_date.min = todayKorea;
+
+    function responseRecord(value) {
+      if (Array.isArray(value)) return value[0] ?? null;
+      return value && typeof value === "object" ? value : null;
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      statusElement.textContent = "요청을 보내고 있어요…";
+      submitButton.disabled = true;
+      const data = new FormData(form);
+      const result = {
+        p_organization_name: String(data.get("organization_name") ?? "").trim() || null,
+        p_contact_name: String(data.get("contact_name") ?? "").trim(),
+        p_contact_email: String(data.get("contact_email") ?? "").trim(),
+        p_contact_phone: String(data.get("contact_phone") ?? "").trim() || null,
+        p_event_type: String(data.get("event_type") ?? ""),
+        p_event_date: String(data.get("event_date") ?? ""),
+        p_start_time: String(data.get("start_time") ?? ""),
+        p_location: String(data.get("location") ?? "").trim(),
+        p_budget_range: String(data.get("budget_range") ?? ""),
+        p_desired_lineup: String(data.get("desired_lineup") ?? "").trim(),
+        p_message: String(data.get("message") ?? "").trim(),
+        p_consent: data.get("consent") === "on",
+        p_artist_handle: artistHandle,
+        p_website: String(data.get("website") ?? "")
+      };
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_public_booking_request`, {
+          method: "POST",
+          headers: {
+            apikey: PUBLISHABLE_KEY,
+            Authorization: `Bearer ${PUBLISHABLE_KEY}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(result)
+        });
+        if (!response.ok) throw new Error("submit failed");
+        const submitted = responseRecord(await response.json());
+        if (artistHandle && submitted && typeof submitted.request_id === "string" && typeof submitted.notification_token === "string") {
+          fetch(`${SUPABASE_URL}/functions/v1/notify-booking-request`, {
+            method: "POST",
+            headers: {
+              apikey: PUBLISHABLE_KEY,
+              Authorization: `Bearer ${PUBLISHABLE_KEY}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ request_id: submitted.request_id, notification_token: submitted.notification_token })
+          }).catch(() => {});
+        }
+        form.classList.add("hidden");
+        document.querySelector("#success").classList.remove("hidden");
+      } catch {
+        statusElement.textContent = "요청을 보내지 못했어요. 입력한 내용을 확인하고 잠시 뒤 다시 시도해 주세요.";
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
