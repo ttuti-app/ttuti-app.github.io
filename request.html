@@ -48,9 +48,7 @@
       <label>연락 이메일<input name="contact_email" type="email" maxlength="254" autocomplete="email" required></label>
       <label>연락처 <span class="optional">(선택)</span><input name="contact_phone" type="tel" maxlength="40" autocomplete="tel"></label>
       <label>행사 유형<select name="event_type" required>
-        <option value="">선택해 주세요</option>
-        <option>지역 축제</option><option>공공기관 행사</option><option>기업 행사</option>
-        <option>결혼식·폐백</option><option>외국인 대상 행사</option><option>교육·체험</option><option>개인 행사</option>
+        <option value="">목록을 불러오는 중이에요…</option>
       </select></label>
       <label>행사 날짜<input name="event_date" type="date" required></label>
       <label>시작 시간<input name="start_time" type="time" required></label>
@@ -73,6 +71,8 @@
     const form = document.querySelector("#booking-form");
     const statusElement = document.querySelector("#status");
     const submitButton = document.querySelector("#submit-button");
+    const eventTypeSelect = form.elements.event_type;
+    submitButton.disabled = true;
     const artistValue = new URLSearchParams(location.search).get("artist")?.trim() ?? "";
     const artistHandle = /^[A-Za-z0-9_]{3,20}$/u.test(artistValue) ? artistValue : null;
     document.querySelector("#recipient").textContent = artistHandle
@@ -81,6 +81,22 @@
     const todayKorea = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
     form.elements.event_date.min = todayKorea;
 
+    const catalogLoaded = fetch("booking_catalog.json", { cache: "no-cache" })
+      .then(response => {
+        if (!response.ok) throw new Error("catalog unavailable");
+        return response.json();
+      })
+      .then(catalog => {
+        if (!Array.isArray(catalog.eventTypes) || catalog.eventTypes.length === 0) throw new Error("catalog unavailable");
+        eventTypeSelect.replaceChildren(new Option("선택해 주세요", ""));
+        catalog.eventTypes.forEach(eventType => eventTypeSelect.add(new Option(eventType, eventType)));
+        submitButton.disabled = false;
+      })
+      .catch(() => {
+        eventTypeSelect.replaceChildren(new Option("행사 유형을 불러오지 못했어요", ""));
+        statusElement.textContent = "인터넷 연결을 확인하고 페이지를 다시 열어 주세요.";
+      });
+
     function responseRecord(value) {
       if (Array.isArray(value)) return value[0] ?? null;
       return value && typeof value === "object" ? value : null;
@@ -88,6 +104,8 @@
 
     form.addEventListener("submit", async event => {
       event.preventDefault();
+      await catalogLoaded;
+      if (submitButton.disabled) return;
       if (!form.reportValidity()) return;
       statusElement.textContent = "요청을 보내고 있어요…";
       submitButton.disabled = true;
