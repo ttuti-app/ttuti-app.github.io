@@ -112,6 +112,11 @@
         const rows = await response.json();
         if (!Array.isArray(rows) || !rows.length || rows[0].search_public === false) { loadingElement.textContent = "공개 프로필을 찾을 수 없어요."; return; }
         profileData = rows[0];
+        fetch(`${projectURL}/rest/v1/rpc/record_public_profile_view`, {
+          method: "POST",
+          headers: { apikey: publishableKey, Authorization: `Bearer ${publishableKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ p_handle: profileData.handle, p_viewer_type: "unknown" })
+        }).catch(() => {});
         setText(document.querySelector("#name"), profileData.display_name || "음악인");
         setText(document.querySelector("#region"), profileData.region || "");
         const tags = document.querySelector("#tags");
