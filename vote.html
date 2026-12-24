@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <title>뚜티 일정 투표</title>
+  <style>
+    @font-face { font-family: "Black Han Sans"; src: url("assets/BlackHanSans-Regular.ttf") format("truetype"); font-display: swap; }
+    :root { color-scheme: light; --blue: #2F6BFF; --deep: #1D4FD8; --ink: #15171C; --muted: #5E6372; --wash: #F0F4FF; --line: #E4E8F2; --surface: #FFFFFF; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: #F8F9FC; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; line-height: 1.55; }
+    .page { width: min(100% - 32px, 620px); margin: 0 auto; padding: 24px 0 48px; }
+    header { display: flex; align-items: center; gap: 12px; margin: 0 0 24px; }
+    header img { width: 44px; height: 44px; object-fit: contain; }
+    header strong { color: var(--deep); font: 30px "Black Han Sans", sans-serif; }
+    .card { padding: clamp(20px, 5vw, 32px); border: 1px solid var(--line); border-radius: 24px; background: var(--surface); box-shadow: 0 10px 32px rgba(20, 32, 65, .05); }
+    h1 { margin: 0; font: clamp(26px, 7vw, 34px) "Black Han Sans", sans-serif; }
+    .muted { color: var(--muted); }
+    .deadline { margin: 8px 0 20px; color: var(--deep); font-weight: 600; }
+    .name { display: block; margin: 0 0 18px; padding: 12px 14px; border-radius: 14px; background: var(--wash); color: var(--deep); }
+    fieldset { margin: 14px 0; padding: 14px; border: 1px solid var(--line); border-radius: 16px; }
+    legend { padding: 0 6px; font-weight: 700; }
+    .choices { display: flex; gap: 10px; }
+    .choices label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+    .choices label:has(input:checked) { color: var(--deep); border-color: var(--blue); background: var(--wash); }
+    button { width: 100%; min-height: 50px; margin-top: 12px; border: 0; border-radius: 14px; background: var(--blue); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .58; cursor: wait; }
+    .message { margin: 0; padding: 24px 8px; text-align: center; }
+    .hidden { display: none !important; }
+    footer { margin-top: 24px; text-align: center; color: var(--muted); font-size: 13px; }
+    footer a { color: var(--deep); }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header><img src="assets/ttuti-mascot.png" alt="뚜티 마스코트"><strong>뚜티</strong></header>
+    <section id="loading" class="card" role="status">투표 링크를 확인하고 있어요.</section>
+    <section id="poll" class="card hidden" aria-live="polite">
+      <h1 id="title"></h1>
+      <p id="deadline" class="deadline"></p>
+      <label class="name">내 이름 확인 <select id="member" aria-label="투표할 팀원 이름"></select></label>
+      <form id="responses"></form>
+      <button id="submit" type="submit" form="responses">응답 보내기</button>
+      <p id="form-message" class="muted" role="status"></p>
+    </section>
+    <section id="result" class="card hidden" aria-live="polite"><p id="result-message" class="message"></p><a id="install" class="hidden" href="#">뚜티 앱 설치하기</a></section>
+    <footer><a href="privacy.html">개인정보 처리방침</a></footer>
+  </main>
+  <script>
+    const projectURL = "https://wdwuejsjkbsvqnvzfqek.supabase.co";
+    const publishableKey = "sb_publishable_2QysoJ-AKvvUWBS94y4bdg_tn4k1cm6";
+    const parameters = new URLSearchParams(location.search);
+    const token = parameters.get("token") ?? "";
+    const expectedPollID = parameters.get("poll") ?? "";
+    const loading = document.querySelector("#loading");
+    const pollSection = document.querySelector("#poll");
+    const resultSection = document.querySelector("#result");
+    const responseForm = document.querySelector("#responses");
+    let pollData;
+
+    function showResult(message) {
+      loading.classList.add("hidden");
+      pollSection.classList.add("hidden");
+      resultSection.classList.remove("hidden");
+      document.querySelector("#result-message").textContent = message;
+    }
+
+    function formatDate(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      return new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", weekday: "short", hour: "numeric", minute: "2-digit" }).format(date);
+    }
+
+    function formatTime(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      return new Intl.DateTimeFormat("ko-KR", { hour: "numeric", minute: "2-digit" }).format(date);
+    }
+
+    function addCandidate(candidate, index) {
+      const fieldset = document.createElement("fieldset");
+      const legend = document.createElement("legend");
+      legend.textContent = `후보 ${index + 1} · ${formatDate(candidate.starts_at)}–${formatTime(candidate.ends_at)}`;
+      fieldset.append(legend);
+      const choices = document.createElement("div");
+      choices.className = "choices";
+      for (const [value, labelText] of [["true", "가능"], ["false", "불가"]]) {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = candidate.id;
+        input.value = value;
+        input.required = true;
+        const text = document.createElement("span");
+        text.textContent = labelText;
+        label.append(input, text);
+        choices.append(label);
+      }
+      fieldset.append(choices);
+      responseForm.append(fieldset);
+    }
+
+    async function loadPoll() {
+      if (!/^[0-9a-f]{64}$/.test(token) || !expectedPollID) {
+        showResult("이 투표 링크가 올바르지 않아요. 팀장에게 새 링크를 부탁해 주세요.");
+        return;
+      }
+      try {
+        const response = await fetch(`${projectURL}/rest/v1/rpc/preview_poll_invite`, {
+          method: "POST",
+          headers: { apikey: publishableKey, Authorization: `Bearer ${publishableKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ p_token: token })
+        });
+        if (!response.ok) throw new Error("preview failed");
+        pollData = await response.json();
+      } catch {
+        showResult("투표를 불러오지 못했어요. 잠시 뒤 다시 확인해 주세요.");
+        return;
+      }
+      if (!pollData || typeof pollData !== "object" || pollData.poll_id !== expectedPollID) {
+        showResult("이 투표 링크가 올바르지 않아요. 팀장에게 새 링크를 부탁해 주세요.");
+        return;
+      }
+      if (pollData.status === "closed") {
+        showResult("투표가 마감됐어요. 다음 투표에서 만나요!");
+        return;
+      }
+      if (pollData.status !== "open" || !Array.isArray(pollData.candidates) || !pollData.candidates.length || typeof pollData.member_display_name !== "string") {
+        showResult("이 투표 링크가 올바르지 않아요. 팀장에게 새 링크를 부탁해 주세요.");
+        return;
+      }
+      document.querySelector("#title").textContent = pollData.title || "일정 투표";
+      document.querySelector("#deadline").textContent = `마감: ${formatDate(pollData.deadline)}`;
+      const member = document.querySelector("#member");
+      const option = document.createElement("option");
+      option.value = pollData.member_display_name;
+      option.textContent = pollData.member_display_name;
+      member.append(option);
+      pollData.candidates.forEach(addCandidate);
+      loading.classList.add("hidden");
+      pollSection.classList.remove("hidden");
+    }
+
+    responseForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const submitButton = document.querySelector("#submit");
+      const message = document.querySelector("#form-message");
+      const availability = {};
+      for (const candidate of pollData.candidates) {
+        const selected = responseForm.querySelector(`input[name="${CSS.escape(candidate.id)}"]:checked`);
+        if (!selected) { message.textContent = "모든 후보에 가능 또는 불가를 골라 주세요."; return; }
+        availability[candidate.id] = selected.value === "true";
+      }
+      submitButton.disabled = true;
+      message.textContent = "응답을 보내고 있어요.";
+      try {
+        const response = await fetch(`${projectURL}/rest/v1/rpc/submit_poll_response_with_invite`, {
+          method: "POST",
+          headers: { apikey: publishableKey, Authorization: `Bearer ${publishableKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ p_token: token, p_availability: availability })
+        });
+        if (!response.ok) throw new Error("response failed");
+        showResult("고마워요! 결과는 뚜티 앱에서 볼 수 있어요 🎵");
+      } catch {
+        submitButton.disabled = false;
+        message.textContent = "응답을 보내지 못했어요. 링크가 만료됐거나 인터넷 연결을 확인해 주세요.";
+      }
+    });
+
+    loadPoll();
+  </script>
+</body>
+</html>
