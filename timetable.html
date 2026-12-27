@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>뚜티 연습 가능 시간</title><style>
+
+@font-face{font-family:"Black Han Sans";src:url("assets/BlackHanSans-Regular.ttf") format("truetype");font-display:swap}
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#15171C;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+h1,h2,.sec{font-family:"Black Han Sans",sans-serif;font-weight:400;line-height:1.2;margin:0}
+a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
+
+.rq{max-width:640px;margin:0 auto;padding:0 20px}
+.rqh{background:#1D4FD8;color:#fff}
+.rqh .rq{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-top:26px}
+.rqh .t{padding-bottom:34px}.rqh a{color:#fff;font-size:15px}
+.rqh h1{font-size:36px;margin-top:20px}.rqh p{margin:10px 0 0;font-size:16px}
+.rqh img{width:74px;height:auto;flex:none;display:block;margin-bottom:14px}
+.pick{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 0;border-bottom:1px solid #DDE1EA}
+.pick b{font-size:17px}.pick a{color:#1D4FD8;font-size:15px;flex:none}
+.rq form{margin:0 0 56px}
+.rq fieldset{border:0;margin:0;padding:34px 0 0}
+.rq legend{font-family:"Black Han Sans",sans-serif;font-size:23px;line-height:1.2;padding:0;float:left;width:100%;margin-bottom:18px}
+.rq legend+*{clear:both}
+.f{display:block;margin-bottom:18px}
+.f>span{display:block;font-size:15px;font-weight:600;line-height:1.4;margin-bottom:7px}
+.f>span i{font-style:normal;font-weight:400;color:#5E6372;margin-left:5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f input,.f select,.f textarea{-webkit-appearance:none;appearance:none;display:block;width:100%;height:50px;margin:0;border:1px solid #C3C9D6;border-radius:12px;padding:0 14px;background-color:#fff;color:#15171C;font-family:inherit;font-size:16px;font-weight:400;line-height:1.5;text-align:left}
+.f input::-webkit-date-and-time-value{text-align:left;margin:0}
+.f select{padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235E6372' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 15px center}
+.f textarea{height:112px;padding:12px 14px;resize:vertical}
+.f ::placeholder{color:#737989;opacity:1}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid #1D4FD8;outline-offset:0;border-color:#1D4FD8}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5;margin:6px 0 14px}.agree+.send{margin-top:24px}
+.agree input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:#1D4FD8}.agree a{color:#1D4FD8}
+.send{display:block;width:100%;height:54px;border:0;border-radius:12px;background:#1D4FD8;color:#fff;font-family:inherit;font-size:17px;font-weight:700;line-height:1;cursor:pointer}
+.send:disabled{background:#8C9BC4;cursor:default}.send:focus-visible{outline:3px solid #15171C;outline-offset:3px}
+.status{font-size:15px;color:#5E6372;margin:12px 0 0;min-height:24px}
+.done{padding:44px 0 72px}.done h2{font-size:27px}.done p{margin:10px 0 0}
+.hidden{display:none!important}.honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+@media(max-width:340px){.two{grid-template-columns:1fr;gap:0}}
+
+
+.tt-page { margin-bottom: 105px; padding-top: 20px; }
+.tt-grid { display:grid;grid-template-columns:30px repeat(7,minmax(0,1fr));align-items:center;gap:3px;text-align:center;font-size:13px }
+.tt-grid button { padding:0;min-height:34px;touch-action:none;background:white;border:1px solid #DDE1EA;border-radius:7px }
+.tt-grid button[aria-pressed="true"] { background:#1D4FD8;border-color:#1D4FD8 }
+.tt-grid button:focus-visible { outline:2px solid #15171C;outline-offset:0 }
+.save-row { position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid #DDE1EA;padding:10px 0 max(10px,env(safe-area-inset-bottom));z-index:1 }
+#member { color:#5E6372 }
+</style></head><body>
+<header class="rqh"><div class="rq"><div class="t"><strong>뚜티</strong><h1>내 연습 가능 시간</h1></div>
+<img src="assets/ttuti-walk-white.png" alt=""></div></header>
+<main class="rq tt-page">
+<h2 id="team"></h2><p id="member"></p>
+<p id="intro" hidden>되는 시간대를 누르거나 끌어서 표시하세요.</p>
+<div id="times" class="tt-grid" aria-label="주간 시간표"></div>
+<p id="status" role="status">초대 링크를 확인하고 있어요.</p>
+</main><div class="save-row"><div class="rq"><button class="send" id="save" type="button" disabled>저장</button></div></div>
+<script>
+const project = "https://wdwuejsjkbsvqnvzfqek.supabase.co";
+const publicKey = "sb_publishable_2QysoJ-AKvvUWBS94y4bdg_tn4k1cm6";
+const days = ["월","화","수","목","금","토","일"];
+const token = new URLSearchParams(location.hash.slice(1)).get("t") || "";
+const preview = location.hostname === "127.0.0.1" && new URLSearchParams(location.search).get("preview") === "1";
+const grid = document.querySelector("#times"), status = document.querySelector("#status"), save = document.querySelector("#save");
+const selected = new Set();
+let drawing, active = false;
+const label = text => { const e=document.createElement("span"); e.textContent=text; return e; };
+async function rpc(name, payload) {
+  const response = await fetch(project + "/rest/v1/rpc/" + name, {
+    method:"POST", headers:{apikey:publicKey, Authorization:"Bearer " + publicKey, "Content-Type":"application/json"}, body:JSON.stringify(payload)
+  });
+  if (!response.ok) throw new Error("request failed");
+  return response.json();
+}
+function paint(button, state) {
+  const slot = Number(button.dataset.slot);
+  if (state) selected.add(slot); else selected.delete(slot);
+  button.setAttribute("aria-pressed", String(state));
+}
+function build() {
+  grid.append(label(""), ...days.map(label));
+  for (let hour=10; hour<=22; hour++) {
+    grid.append(label(hour + "시"));
+    days.forEach((day, index) => {
+      const button=document.createElement("button");
+      button.type="button"; button.dataset.slot=index*24+hour;
+      button.setAttribute("aria-label", day + "요일 " + hour + "시");
+      button.setAttribute("aria-pressed", String(selected.has(Number(button.dataset.slot))));
+      button.addEventListener("click", event => {
+        if (event.detail===0) paint(button, !selected.has(Number(button.dataset.slot)));
+      });
+      grid.append(button);
+    });
+  }
+}
+grid.addEventListener("pointerdown", event => {
+  const button=event.target.closest("button[data-slot]");
+  if (!active || !button || event.button!==0) return;
+  drawing={ id:event.pointerId, state:!selected.has(Number(button.dataset.slot)) };
+  grid.setPointerCapture(event.pointerId);
+  paint(button,drawing.state);
+});
+grid.addEventListener("pointermove", event => {
+  if (!drawing || drawing.id!==event.pointerId) return;
+  const button=document.elementFromPoint(event.clientX,event.clientY)?.closest("button[data-slot]");
+  if (button && grid.contains(button)) paint(button,drawing.state);
+});
+for (const name of ["pointerup","pointercancel","lostpointercapture"]) grid.addEventListener(name, () => { drawing=null; });
+async function load() {
+  if (!preview && !/^[0-9a-f]{64}$/.test(token)) {
+    status.textContent="초대 링크가 맞지 않거나 기간이 지났어요."; return;
+  }
+  try {
+    const data=preview ? [{team_name:"예시 앙상블", member_name:"팀원A", slots:[20,21,44,67,92,93]}] :
+      await rpc("preview_practice_hours_link",{p_token:token});
+    const row=Array.isArray(data) ? data[0] : null;
+    if (!row) { status.textContent="초대 링크가 맞지 않거나 기간이 지났어요."; return; }
+    document.querySelector("#team").textContent=row.team_name;
+    document.querySelector("#member").textContent=row.member_name;
+    for (const slot of row.slots || []) {
+      if (Number.isInteger(slot) && slot>=10 && slot<=166 && slot%24>=10 && slot%24<=22) selected.add(slot);
+    }
+    build(); active=true; save.disabled=false;
+    document.querySelector("#intro").hidden=false; status.textContent="";
+  } catch { status.textContent="시간표를 불러오지 못했어요. 다시 열어 주세요."; }
+}
+save.addEventListener("click", async () => {
+  save.disabled=true;
+  try {
+    const ok=preview || await rpc("save_practice_hours_with_link",{p_token:token,p_slots:[...selected].sort((a,b)=>a-b)});
+    status.textContent=ok ? (preview ? "예시 시간표에 반영했어요." : "시간표를 저장했어요.") : "저장하지 못했어요. 링크를 다시 확인해 주세요.";
+  } catch { status.textContent="연결을 확인한 후 다시 저장해 주세요."; }
+  finally { save.disabled=false; }
+});
+load();
+</script></body></html>

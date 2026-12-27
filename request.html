@@ -1,71 +1,80 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>뚜티 섭외 요청</title>
-  <style>
-    @font-face { font-family: "Black Han Sans"; src: url("assets/BlackHanSans-Regular.ttf") format("truetype"); font-display: swap; }
-    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; color: #15171C; background: #F8F9FC; }
-    * { box-sizing: border-box; }
-    body { max-width: 760px; margin: 0 auto; padding: 28px 20px 48px; line-height: 1.55; }
-    h1 { margin: 20px 0 8px; color: #1D4FD8; font: 32px "Black Han Sans", sans-serif; }
-    .intro { margin: 0 0 20px; color: #5E6372; }
-    main { padding: 24px; border: 1px solid #E4E8F2; border-radius: 20px; background: #fff; }
-    .mascot { display: block; width: 92px; height: 92px; object-fit: contain; margin: 12px auto 4px; }
-    .recipient { padding: 12px 14px; border-radius: 12px; background: #F0F4FF; color: #1D4FD8; font-weight: 700; }
-    form { display: grid; gap: 14px; }
-    label { display: grid; gap: 6px; font-weight: 650; }
-    label small { color: #5E6372; font-weight: 400; }
-    input, select, textarea { width: 100%; min-height: 44px; border: 1px solid #C8CFDE; border-radius: 10px; padding: 10px 12px; color: #15171C; background: #fff; font: inherit; }
-    textarea { min-height: 108px; resize: vertical; }
-    input:focus, select:focus, textarea:focus { outline: 3px solid #B8CCFF; outline-offset: 2px; }
-    .optional { color: #5E6372; font-weight: 400; }
-    .consent { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; }
-    .consent input { width: 20px; min-height: 20px; margin: 3px 0 0; }
-    a { color: #1D4FD8; }
-    button { min-height: 48px; border: 0; border-radius: 12px; background: #1D4FD8; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-    button:disabled { opacity: .6; cursor: wait; }
-    .status { min-height: 24px; color: #5E6372; }
-    .success { padding: 18px; border-radius: 12px; background: #E7F4EE; color: #154B35; }
-    .hidden { display: none !important; }
-    .honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-    @media (max-width: 520px) { body { padding: 20px 14px 36px; } main { padding: 18px; } }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>뚜티 공연 문의</title>
+<style>
+@font-face{font-family:"Black Han Sans";src:url("assets/BlackHanSans-Regular.ttf") format("truetype");font-display:swap}
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#15171C;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+h1,h2,.sec{font-family:"Black Han Sans",sans-serif;font-weight:400;line-height:1.2;margin:0}
+a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
+
+.rq{max-width:640px;margin:0 auto;padding:0 20px}
+.rqh{background:#1D4FD8;color:#fff}
+.rqh .rq{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-top:26px}
+.rqh .t{padding-bottom:34px}.rqh a{color:#fff;font-size:15px}
+.rqh h1{font-size:36px;margin-top:20px}.rqh p{margin:10px 0 0;font-size:16px}
+.rqh img{width:74px;height:auto;flex:none;display:block;margin-bottom:14px}
+.pick{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 0;border-bottom:1px solid #DDE1EA}
+.pick b{font-size:17px}.pick a{color:#1D4FD8;font-size:15px;flex:none}
+.rq form{margin:0 0 56px}
+.rq fieldset{border:0;margin:0;padding:34px 0 0}
+.rq legend{font-family:"Black Han Sans",sans-serif;font-size:23px;line-height:1.2;padding:0;float:left;width:100%;margin-bottom:18px}
+.rq legend+*{clear:both}
+.f{display:block;margin-bottom:18px}
+.f>span{display:block;font-size:15px;font-weight:600;line-height:1.4;margin-bottom:7px}
+.f>span i{font-style:normal;font-weight:400;color:#5E6372;margin-left:5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f input,.f select,.f textarea{-webkit-appearance:none;appearance:none;display:block;width:100%;height:50px;margin:0;border:1px solid #C3C9D6;border-radius:12px;padding:0 14px;background-color:#fff;color:#15171C;font-family:inherit;font-size:16px;font-weight:400;line-height:1.5;text-align:left}
+.f input::-webkit-date-and-time-value{text-align:left;margin:0}
+.f select{padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235E6372' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 15px center}
+.f textarea{height:112px;padding:12px 14px;resize:vertical}
+.f ::placeholder{color:#737989;opacity:1}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid #1D4FD8;outline-offset:0;border-color:#1D4FD8}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5;margin:6px 0 14px}.agree+.send{margin-top:24px}
+.agree input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:#1D4FD8}.agree a{color:#1D4FD8}
+.send{display:block;width:100%;height:54px;border:0;border-radius:12px;background:#1D4FD8;color:#fff;font-family:inherit;font-size:17px;font-weight:700;line-height:1;cursor:pointer}
+.send:disabled{background:#8C9BC4;cursor:default}.send:focus-visible{outline:3px solid #15171C;outline-offset:3px}
+.status{font-size:15px;color:#5E6372;margin:12px 0 0;min-height:24px}
+.done{padding:44px 0 72px}.done h2{font-size:27px}.done p{margin:10px 0 0}
+.hidden{display:none!important}.honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+@media(max-width:340px){.two{grid-template-columns:1fr;gap:0}}
+</style>
 </head>
 <body>
-  <a href="profile.html">뚜티 프로필</a>
-  <img class="mascot" src="assets/ttuti-mascot.png" alt="뚜티 마스코트">
-  <h1>섭외 요청</h1>
-  <p class="intro">원하는 음악과 행사 조건을 적어 주세요. 뚜티가 요청을 전달할게요.</p>
-  <main>
-    <p id="recipient" class="recipient" aria-live="polite">뚜티에게 연주자를 추천해 달라고 요청해요.</p>
-    <form id="booking-form">
-      <label class="honeypot" aria-hidden="true">회사 웹사이트<input name="website" tabindex="-1" autocomplete="off"></label>
-      <label>기관·회사명 <span class="optional">(선택)</span><input name="organization_name" maxlength="120" autocomplete="organization"></label>
-      <label>담당자 이름<input name="contact_name" maxlength="80" autocomplete="name" required></label>
-      <label>연락 이메일<input name="contact_email" type="email" maxlength="254" autocomplete="email" required></label>
-      <label>연락처 <span class="optional">(선택)</span><input name="contact_phone" type="tel" maxlength="40" autocomplete="tel"></label>
-      <label>행사 유형<select name="event_type" required>
-        <option value="">목록을 불러오는 중이에요…</option>
-      </select></label>
-      <label>행사 날짜<input name="event_date" type="date" required></label>
-      <label>시작 시간<input name="start_time" type="time" required></label>
-      <label>장소 <small>시·군·구를 적어 주세요</small><input name="location" maxlength="200" placeholder="예: 서울 종로구" required></label>
-      <label>예산 범위<select name="budget_range">
-        <option value="">아직 정하지 않았어요</option>
-        <option>30만원 미만</option><option>30만~50만원</option><option>50만~100만원</option><option>100만원 이상</option><option>협의</option>
-      </select></label>
-      <label>원하는 편성·장르<input name="desired_lineup" maxlength="240" placeholder="예: 가야금·대금, 국악 실내악" required></label>
-      <label>전하고 싶은 말<textarea name="message" maxlength="2000" placeholder="행사 분위기나 필요한 내용을 적어 주세요."></textarea></label>
-      <label class="consent"><input name="consent" type="checkbox" required><span>섭외 요청 처리에 필요한 개인정보 수집·이용에 동의합니다. <a href="privacy.html">개인정보 처리방침</a>을 확인해 주세요.</span></label>
-      <button id="submit-button" type="submit">요청 보내기</button>
-      <p id="status" class="status" role="status" aria-live="polite"></p>
-    </form>
-    <div id="success" class="success hidden" role="status" aria-live="polite">요청을 보냈어요. 연주자가 답장을 준비하면 입력하신 연락처로 연락할 수 있어요.</div>
-  </main>
-  <script>
+<header class="rqh"><div class="rq"><div class="t"><a id="back" href="profile.html" class="hidden">프로필로 돌아가기</a><h1>공연 문의</h1><p id="lead">연주자에게 바로 전달돼요. 답은 이메일로 받아요.</p></div><img src="assets/ttuti-walk-white.png" alt="뚜티"></div></header>
+<main class="rq">
+<div id="closed" class="done hidden"><h2>연주자의 링크로 열어 주세요</h2><p>문의는 연주자의 뚜티 프로필에서 보낼 수 있어요.</p></div>
+<form id="booking-form" class="hidden">
+<label class="honeypot" aria-hidden="true">회사 웹사이트<input name="website" tabindex="-1" autocomplete="off"></label>
+<fieldset><legend>행사</legend>
+<label class="f"><span>행사 종류</span><select name="event_type" required><option value="">불러오는 중</option></select></label>
+<div class="two"><label class="f"><span>날짜</span><input name="event_date" type="date" required></label><label class="f"><span>시작 시간</span><input name="start_time" type="time" required></label></div>
+<label class="f"><span>장소</span><input name="location" maxlength="200" placeholder="서울 종로구, 또는 행사장 이름" required></label>
+</fieldset>
+<fieldset><legend>연주</legend>
+<label class="f" id="f-lineup"><span>원하는 곡이나 편성</span><input name="desired_lineup" maxlength="240" placeholder="독주 30분, 현악 4중주" required></label>
+<label class="f" id="f-budget"><span>예산</span><select name="budget_range"><option value="">아직 정하지 않음</option><option>30만원 미만</option><option>30만~50만원</option><option>50만~100만원</option><option>100만~200만원</option><option>200만원 이상</option></select></label>
+<label class="f"><span>참고할 내용<i>선택</i></span><textarea name="message" maxlength="2000" placeholder="행사 분위기, 참석 인원, 듣고 싶은 곡"></textarea></label>
+</fieldset>
+<fieldset><legend>연락처</legend>
+<label class="f"><span>담당자 이름</span><input name="contact_name" maxlength="80" autocomplete="name" required></label>
+<label class="f"><span>이메일</span><input name="contact_email" type="email" maxlength="254" autocomplete="email" required></label>
+<label class="f"><span>전화번호<i>선택</i></span><input name="contact_phone" type="tel" maxlength="40" autocomplete="tel"></label>
+<label class="f"><span>기관·회사 이름<i>선택</i></span><input name="organization_name" maxlength="120" autocomplete="organization"></label>
+</fieldset>
+<label class="agree"><input name="consent" type="checkbox" required><span>공연 문의를 처리하기 위한 개인정보 수집·이용에 동의합니다. <a href="privacy.html">개인정보 처리방침</a></span></label>
+<label class="agree"><input name="consent_share" type="checkbox" required><span>담당자 이름, 이메일, 연락처, 기관명과 행사 내용을 이 연주자에게 전달하는 데 동의합니다. 공연과 정산이 끝날 때까지 이용돼요.</span></label>
+<button id="submit-button" class="send" type="submit">문의 보내기</button>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+</form>
+<div id="success" class="done hidden" role="status" aria-live="polite"><h2>문의를 보냈어요</h2><p>연주자가 확인하면 적어 주신 이메일로 답해요.</p></div>
+</main>
+<script>
     const SUPABASE_URL = "https://wdwuejsjkbsvqnvzfqek.supabase.co";
     const PUBLISHABLE_KEY = "sb_publishable_2QysoJ-AKvvUWBS94y4bdg_tn4k1cm6";
     const form = document.querySelector("#booking-form");
@@ -75,9 +84,26 @@
     submitButton.disabled = true;
     const artistValue = new URLSearchParams(location.search).get("artist")?.trim() ?? "";
     const artistHandle = /^[A-Za-z0-9_]{3,20}$/u.test(artistValue) ? artistValue : null;
-    document.querySelector("#recipient").textContent = artistHandle
-      ? "선택한 음악인에게 섭외 요청을 보내요."
-      : "뚜티에게 연주자를 추천해 달라고 요청해요.";
+    const lead = document.querySelector("#lead");
+    const closed = document.querySelector("#closed");
+    // 연주자를 고르지 않은 문의는 받지 않는다.
+    async function openForm() {
+      const stop = () => { lead.classList.add("hidden"); closed.classList.remove("hidden"); };
+      if (!artistHandle) return stop();
+      const back = document.querySelector("#back");
+      back.href = `profile.html?u=${encodeURIComponent(artistHandle)}`;
+      back.classList.remove("hidden");
+      try {
+        const query = new URLSearchParams({ select: "display_name", handle: `eq.${artistHandle}`, search_public: "eq.true", limit: "1" });
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/public_profiles?${query}`, { headers: { apikey: PUBLISHABLE_KEY, Authorization: `Bearer ${PUBLISHABLE_KEY}` } });
+        if (!response.ok) throw new Error("profile unavailable");
+        const rows = await response.json();
+        if (!rows.length) return stop();
+        if (rows[0].display_name) lead.textContent = `${rows[0].display_name} 님에게 바로 전달돼요. 답은 이메일로 받아요.`;
+      } catch { /* 이름을 못 불러와도 문의는 보낼 수 있다. */ }
+      form.classList.remove("hidden");
+    }
+    openForm();
     const todayKorea = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
     form.elements.event_date.min = todayKorea;
 
@@ -93,8 +119,8 @@
         submitButton.disabled = false;
       })
       .catch(() => {
-        eventTypeSelect.replaceChildren(new Option("행사 유형을 불러오지 못했어요", ""));
-        statusElement.textContent = "인터넷 연결을 확인하고 페이지를 다시 열어 주세요.";
+        eventTypeSelect.replaceChildren(new Option("불러오지 못했어요", ""));
+        statusElement.textContent = "행사 종류를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.";
       });
 
     function responseRecord(value) {
@@ -105,9 +131,9 @@
     form.addEventListener("submit", async event => {
       event.preventDefault();
       await catalogLoaded;
-      if (submitButton.disabled) return;
+      if (submitButton.disabled || !artistHandle) return;
       if (!form.reportValidity()) return;
-      statusElement.textContent = "요청을 보내고 있어요…";
+      statusElement.textContent = "보내는 중";
       submitButton.disabled = true;
       const data = new FormData(form);
       const result = {
@@ -122,7 +148,7 @@
         p_budget_range: String(data.get("budget_range") ?? ""),
         p_desired_lineup: String(data.get("desired_lineup") ?? "").trim(),
         p_message: String(data.get("message") ?? "").trim(),
-        p_consent: data.get("consent") === "on",
+        p_consent: data.get("consent") === "on" && data.get("consent_share") === "on",
         p_artist_handle: artistHandle,
         p_website: String(data.get("website") ?? "")
       };
@@ -150,12 +176,13 @@
           }).catch(() => {});
         }
         form.classList.add("hidden");
+        lead.classList.add("hidden");
         document.querySelector("#success").classList.remove("hidden");
       } catch {
-        statusElement.textContent = "요청을 보내지 못했어요. 입력한 내용을 확인하고 잠시 뒤 다시 시도해 주세요.";
+        statusElement.textContent = "문의를 보내지 못했어요. 입력한 내용을 확인하고 잠시 뒤 다시 시도해 주세요.";
         submitButton.disabled = false;
       }
     });
-  </script>
+</script>
 </body>
 </html>
