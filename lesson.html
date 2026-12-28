@@ -48,7 +48,6 @@ textarea::placeholder{color:#737989;opacity:1}textarea:focus{outline:2px solid #
 <script>
 const SUPABASE_URL = "https://wdwuejsjkbsvqnvzfqek.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_2QysoJ-AKvvUWBS94y4bdg_tn4k1cm6";
-// 메일 발송을 연결하면 true로 바꾼다.
 const EMAIL_READY = false;
 const HEADERS = { apikey: PUBLISHABLE_KEY, Authorization: `Bearer ${PUBLISHABLE_KEY}`, "Content-Type": "application/json" };
 const $ = id => document.getElementById(id);
@@ -166,8 +165,13 @@ $("write").addEventListener("submit", event => {
 });
 $("reopen").addEventListener("click", open);
 addEventListener("hashchange", () => { token = readToken(); room = null; waiting = []; drawn = ""; $("room").classList.add("hidden"); open(); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden && room) open(); });
-setInterval(() => { if (!document.hidden && room) open(); }, 8000);
+// 창을 켜 둔 채 자리를 비우면 확인을 멈춘다. 그래야 답이 왔을 때 메일이 간다.
+const AWAY = 180000;
+let touched = Date.now();
+const here = () => { const back = Date.now() - touched > AWAY; touched = Date.now(); if (back && room) open(); };
+["pointerdown", "pointermove", "keydown", "scroll", "focus"].forEach(name => addEventListener(name, here, { capture: true, passive: true }));
+document.addEventListener("visibilitychange", () => { if (!document.hidden && room) { touched = Date.now(); open(); } });
+setInterval(() => { if (!document.hidden && Date.now() - touched <= AWAY && room) open(); }, 8000);
 open();
 </script>
 </body>

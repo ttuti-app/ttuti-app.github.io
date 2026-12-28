@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>뚜티 일정 투표</title>
+<style>
+@font-face{font-family:"Black Han Sans";src:url("assets/BlackHanSans-Regular.ttf") format("truetype");font-display:swap}
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#15171C;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:560px;margin:0 auto;padding:22px 22px 48px}
+.logo{font-family:"Black Han Sans",sans-serif;font-size:20px;color:#1D4FD8;line-height:1}
+h1{font-size:25px;line-height:1.32;margin:18px 0 4px}.sub{margin:0;font-size:15px;color:#5E6372}
+h2{font-size:17px;margin:28px 0 4px}
+ul{list-style:none;margin:0;padding:0}li{border-top:1px solid #ECEEF3}li:first-child{border-top:0}
+.who{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:8px 0;border:0;background:none;font-family:inherit;font-size:17px;font-weight:600;color:#15171C;text-align:left;cursor:pointer}
+.who span:nth-child(2){flex:1}.who i{font-style:normal;font-size:14px;font-weight:400;color:#5E6372}
+.who:disabled{color:#5E6372;cursor:default}.who b{font-size:22px;font-weight:400;color:#7A7F8C;line-height:1}
+.face{width:38px;height:38px;border-radius:50%;flex:none;background:#DDE5FD;color:#1D4FD8;display:flex;align-items:center;justify-content:center;font-family:"Black Han Sans",sans-serif;font-size:16px;font-weight:400}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:10px 0;border:0;border-top:1px solid #ECEEF3;margin:0}
+.slot legend{float:left;padding:0;font-weight:600;line-height:1.4}.slot div{display:flex;gap:8px;flex:none}
+.slot label{position:relative;cursor:pointer}.slot input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.slot label span{display:flex;align-items:center;justify-content:center;height:44px;padding:0 14px;border:1.5px solid #C3C9D6;border-radius:22px;color:#5E6372;font-size:15px;font-weight:700;white-space:nowrap}
+.slot input:checked+span{background:#1D4FD8;border-color:#1D4FD8;color:#fff}.slot input[value="false"]:checked+span{background:#5E6372;border-color:#5E6372}
+.slot input:focus-visible+span,button:focus-visible{outline:3px solid #15171C;outline-offset:2px}
+.main{display:block;width:100%;height:54px;margin-top:26px;border:0;border-radius:27px;background:#1D4FD8;color:#fff;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer}
+.main:disabled{background:#8C9BC4;cursor:default}.main.line{background:#fff;color:#1D4FD8;border:1.6px solid #1D4FD8}
+.link{display:block;margin:14px auto 0;min-height:44px;padding:0 16px;border:0;background:none;color:#1D4FD8;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.card{border:1.8px solid #1D4FD8;border-radius:24px;padding:16px 20px;margin-top:24px}.card small{font-size:14px;color:#5E6372}.card b{display:block;font-size:21px;line-height:1.35;margin-top:4px}.card span{font-size:15px}
+#status{margin:12px 0 0;font-size:15px;color:#B3412C;text-align:center}
+footer{margin-top:40px;text-align:center;font-size:13px}footer a{color:#5E6372}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="logo">뚜티</div>
+<div id="view" aria-live="polite"><p class="sub" style="margin-top:20px">불러오는 중이에요</p></div>
+<p id="status" role="status"></p>
+<footer><a href="privacy.html">개인정보 처리방침</a></footer>
+</main>
+<script>
+const SUPABASE_URL = "https://wdwuejsjkbsvqnvzfqek.supabase.co";
+const PUBLISHABLE_KEY = "sb_publishable_2QysoJ-AKvvUWBS94y4bdg_tn4k1cm6";
+const HEADERS = { apikey: PUBLISHABLE_KEY, Authorization: `Bearer ${PUBLISHABLE_KEY}`, "Content-Type": "application/json" };
+const view = document.getElementById("view"), status = document.getElementById("status");
+const token = new URLSearchParams(location.search).get("g") || "";
+let poll = null, chosen = null, marks = {}, memory = null;
+
+// 같은 휴대폰인지 알아보는 열쇠. 투표마다 다르고 서버에는 해시만 남는다.
+function device() {
+  const name = `ttuti.poll.${token.slice(0, 16)}`;
+  try { const saved = localStorage.getItem(name); if (/^[0-9a-f]{64}$/.test(saved || "")) return saved; } catch { /* 저장이 막힌 브라우저 */ }
+  memory = memory || [...crypto.getRandomValues(new Uint8Array(32))].map(byte => byte.toString(16).padStart(2, "0")).join("");
+  try { localStorage.setItem(name, memory); } catch { /* 이 창에서만 고칠 수 있다 */ }
+  return memory;
+}
+async function rpc(name, body) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, { method: "POST", headers: HEADERS, body: JSON.stringify(body) });
+  const text = await response.text();
+  const result = text ? JSON.parse(text) : null;
+  if (!response.ok) throw new Error(result?.message || "failed");
+  return result;
+}
+const zone = { timeZone: "Asia/Seoul" };
+const day = value => new Intl.DateTimeFormat("ko-KR", { ...zone, month: "long", day: "numeric", weekday: "long" }).format(new Date(value));
+const time = value => new Intl.DateTimeFormat("ko-KR", { ...zone, hour: "numeric", minute: "2-digit" }).format(new Date(value)).replace(/:00$/, "시").replace(/:(\d\d)$/, "시 $1분");
+const until = value => `${new Intl.DateTimeFormat("ko-KR", { ...zone, month: "long", day: "numeric" }).format(new Date(value))} ${time(value)}까지`;
+function make(tag, text = "", className = "") { const node = document.createElement(tag); node.textContent = text; if (className) node.className = className; return node; }
+function show(...nodes) { status.textContent = ""; view.replaceChildren(...nodes.filter(Boolean)); scrollTo(0, 0); }
+function button(text, className, action) { const node = make("button", text, className); node.type = "button"; node.onclick = action; return node; }
+const stop = (title, text, retry) => show(make("h1", title), make("p", text, "sub"), retry && button("다시 열기", "main", load));
+
+async function load() {
+  if (!/^[0-9a-f]{64}$/.test(token)) return stop("링크를 다시 확인해 주세요", "단톡방에 온 링크를 눌러 주세요.");
+  try { poll = await rpc("open_poll_group", { p_token: token, p_device: device() }); }
+  catch { return stop("지금은 열 수 없어요", "잠시 뒤 다시 열어 주세요.", true); }
+  if (!poll) return stop("끝난 투표예요", "새 링크를 받아 주세요.");
+  if (poll.status === "confirmed") return result();
+  if (poll.status !== "open") return stop("투표가 마감됐어요", "시간이 정해지면 이 링크에서 볼 수 있어요.");
+  names();
+}
+function names() {
+  const list = make("ul");
+  poll.members.forEach(member => {
+    const canPick = member.mine || member.state === "open";
+    const row = button("", "who", () => { chosen = member; marks = { ...(member.answer || {}) }; times(); });
+    row.disabled = !canPick;
+    const face = make("span", [...member.name][0] || "", "face"); face.setAttribute("aria-hidden", "true");
+    row.append(face, make("span", member.name));
+    if (member.state === "answered") row.append(make("i", member.mine ? "답했어요 · 고치기" : "답했어요"));
+    else if (member.state === "app") row.append(make("i", "앱에서 답해요"));
+    if (canPick && member.state === "open") { const arrow = make("b", "›"); arrow.setAttribute("aria-hidden", "true"); row.append(arrow); }
+    const item = make("li"); item.append(row); list.append(item);
+  });
+  show(make("h1", poll.title), make("p", `${poll.team_name} · ${until(poll.deadline)}`, "sub"), make("h2", "내 이름을 눌러 주세요"), list);
+}
+function times() {
+  const form = make("form"); form.style.marginTop = "20px";
+  const send = make("button", "보내기", "main"); send.type = "submit";
+  const ready = () => { send.disabled = poll.candidates.some(slot => typeof marks[slot.id] !== "boolean"); };
+  poll.candidates.forEach(slot => {
+    const set = make("fieldset", "", "slot"), name = make("legend"); name.append(day(slot.starts_at), make("br"), time(slot.starts_at));
+    const choices = make("div");
+    [[true, "돼요"], [false, "안 돼요"]].forEach(([value, text]) => {
+      const label = make("label"), input = make("input"); input.type = "radio"; input.name = slot.id; input.value = String(value); input.checked = marks[slot.id] === value;
+      input.onchange = () => { marks[slot.id] = value; ready(); };
+      label.append(input, make("span", text)); choices.append(label);
+    });
+    set.append(name, choices); form.append(set);
+  });
+  form.append(send); ready();
+  form.onsubmit = async event => {
+    event.preventDefault(); send.disabled = true; status.textContent = "";
+    const answer = Object.fromEntries(poll.candidates.map(slot => [slot.id, marks[slot.id]]));
+    try { await rpc("submit_poll_group", { p_token: token, p_member_id: chosen.id, p_device: device(), p_availability: answer }); done(); }
+    catch (error) {
+      const known = { "Already answered": "다른 휴대폰에서 이미 답했어요. 대표에게 다시 받아 달라고 말해 주세요.", "Poll is closed": "투표가 마감됐어요.", "Use the app": "뚜티 앱에서 답해 주세요.", "Link unavailable": "끝난 투표예요." }[error.message];
+      status.textContent = known || "보내지 못했어요. 다시 눌러 주세요."; ready();
+    }
+  };
+  show(make("h1", `${chosen.name} 님, 되는 시간을 골라 주세요`), make("p", `${poll.team_name} · ${until(poll.deadline)}`, "sub"), form, button("다른 이름 고르기", "link", load));
+}
+function done() { show(make("h1", "보냈어요"), make("p", "시간이 정해지면 이 링크에서 볼 수 있어요.", "sub"), button("답 고치기", "main line", times)); }
+function result() {
+  const slot = poll.candidates.find(item => item.id === poll.confirmed_candidate_id);
+  if (!slot) return stop("시간이 정해졌어요", "대표에게 확인해 주세요.");
+  const card = make("div", "", "card"); card.append(make("small", poll.title), make("b", `${day(slot.starts_at)} ${time(slot.starts_at)}`));
+  if (poll.location) card.append(make("span", poll.location));
+  const coming = poll.members.filter(member => member.can_come).map(member => member.name);
+  const people = coming.length ? make("p", `되는 사람 ${coming.length}명 · ${coming.join(", ")}`, "sub") : null; if (people) people.style.marginTop = "18px";
+  show(make("h1", "시간이 정해졌어요"), make("p", poll.team_name, "sub"), card, people, button("내 달력에 넣기", "main line", () => save(slot)));
+}
+function save(slot) {
+  const stamp = value => new Date(value).toISOString().replace(/[-:]|\.\d{3}/g, ""), clean = text => text.replace(/[\\;,]/g, "\\$&").replace(/\s+/g, " ");
+  const file = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ttuti//poll//KO", "BEGIN:VEVENT", `UID:${poll.poll_id}@ttuti.kr`, `DTSTAMP:${stamp(Date.now())}`, `DTSTART:${stamp(slot.starts_at)}`, `DTEND:${stamp(slot.ends_at)}`,
+    `SUMMARY:${clean(`${poll.team_name} ${poll.title}`)}`, ...(poll.location ? [`LOCATION:${clean(poll.location)}`] : []), "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
+  const link = make("a"); link.href = URL.createObjectURL(new Blob([file], { type: "text/calendar;charset=utf-8" })); link.download = "ttuti.ics";
+  document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+load();
+</script>
+</body>
+</html>
