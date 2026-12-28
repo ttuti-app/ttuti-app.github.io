@@ -45,6 +45,12 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
 .kinds label{flex:1;position:relative;cursor:pointer}.kinds input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .kinds span{display:flex;align-items:center;justify-content:center;height:48px;border:1px solid #C3C9D6;border-radius:24px;font-weight:700}
 .kinds input:checked+span{background:#1D4FD8;border-color:#1D4FD8;color:#fff}.kinds input:focus-visible+span{outline:3px solid #15171C;outline-offset:3px}
+.pk{border:0;margin:0 0 18px;padding:0}.pk>p{font-size:15px;font-weight:600;line-height:1.4;margin:0 0 7px}
+.pk>div{display:flex;flex-wrap:wrap;gap:8px}.pk label{position:relative;cursor:pointer}
+.pk input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pk span{display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 16px;border:1px solid #C3C9D6;border-radius:22px;font-size:16px}
+.pk.days>div{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.pk.days span{min-width:0;padding:0}
+.pk input:checked+span{background:#1D4FD8;border-color:#1D4FD8;color:#fff;font-weight:700}.pk input:focus-visible+span{outline:3px solid #15171C;outline-offset:2px}
 .hidden{display:none!important}.honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 @media(max-width:340px){.two{grid-template-columns:1fr;gap:0}}
 </style>
@@ -79,9 +85,11 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
 <label class="f"><span>참고할 내용<i>선택</i></span><textarea name="message" maxlength="2000" placeholder="행사 분위기, 참석 인원, 듣고 싶은 곡"></textarea></label>
 </fieldset>
 <fieldset data-kind="lesson"><legend>레슨</legend>
-<label class="f"><span>배우고 싶은 것</span><input name="lesson_goal" maxlength="240" placeholder="거문고를 처음 배워요" required></label>
-<label class="f"><span>원하는 요일과 시간</span><input name="lesson_time" maxlength="200" placeholder="토요일 오후" required></label>
-<label class="f"><span>더 알리고 싶은 내용<i>선택</i></span><textarea name="lesson_message" maxlength="2000" placeholder="배운 기간, 원하는 장소, 악기가 있는지"></textarea></label>
+<div class="pk" role="radiogroup" aria-label="목적"><p>목적</p><div><label><input type="radio" name="lesson_purpose" value="취미" required><span>취미</span></label><label><input type="radio" name="lesson_purpose" value="입시" required><span>입시</span></label><label><input type="radio" name="lesson_purpose" value="전공" required><span>전공</span></label></div></div>
+<div class="pk" role="radiogroup" aria-label="경험"><p>경험</p><div><label><input type="radio" name="lesson_level" value="처음이에요" required><span>처음이에요</span></label><label><input type="radio" name="lesson_level" value="배워 봤어요" required><span>배워 봤어요</span></label></div></div>
+<div class="pk days" role="group" aria-label="되는 요일"><p>되는 요일</p><div><label><input type="checkbox" name="lesson_day" value="월"><span>월</span></label><label><input type="checkbox" name="lesson_day" value="화"><span>화</span></label><label><input type="checkbox" name="lesson_day" value="수"><span>수</span></label><label><input type="checkbox" name="lesson_day" value="목"><span>목</span></label><label><input type="checkbox" name="lesson_day" value="금"><span>금</span></label><label><input type="checkbox" name="lesson_day" value="토"><span>토</span></label><label><input type="checkbox" name="lesson_day" value="일"><span>일</span></label></div></div>
+<div class="pk" role="group" aria-label="되는 시간"><p>되는 시간</p><div><label><input type="checkbox" name="lesson_part" value="오전"><span>오전</span></label><label><input type="checkbox" name="lesson_part" value="오후"><span>오후</span></label><label><input type="checkbox" name="lesson_part" value="저녁"><span>저녁</span></label></div></div>
+<label class="f"><span>하고 싶은 말<i>선택</i></span><textarea name="lesson_message" maxlength="2000"></textarea></label>
 </fieldset>
 <fieldset><legend>연락처</legend>
 <label class="f"><span>이름</span><input name="contact_name" maxlength="80" autocomplete="name" required></label>
@@ -159,6 +167,7 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
       } catch { return stop("지금은 열 수 없어요", "잠시 뒤 다시 열어 주세요."); }
       form.classList.remove("hidden");
     }
+    ["lesson_day", "lesson_part"].forEach(name => form.elements[name].forEach(box => box.addEventListener("change", () => form.elements[name][0].setCustomValidity(""))));
     openForm();
     const todayKorea = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
     form.elements.event_date.min = todayKorea;
@@ -190,6 +199,13 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
       event.preventDefault();
       if (kind === "performance") await catalogLoaded;
       if (submitButton.disabled || !artistHandle) return;
+      if (kind === "lesson") {
+        // 요일과 시간은 하나 이상 골라야 한다.
+        for (const [name, words] of [["lesson_day", "되는 요일을 골라 주세요"], ["lesson_part", "되는 시간을 골라 주세요"]]) {
+          const boxes = [...form.elements[name]];
+          boxes[0].setCustomValidity(boxes.some(box => box.checked) ? "" : words);
+        }
+      }
       if (!form.reportValidity()) return;
       statusElement.textContent = "보내는 중";
       submitButton.disabled = true;
@@ -200,8 +216,8 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
         p_contact_name: text("contact_name"),
         p_contact_email: text("contact_email"),
         p_contact_phone: null,
-        p_goal: text("lesson_goal"),
-        p_preferred_time: text("lesson_time"),
+        p_goal: `${text("lesson_purpose")} · ${text("lesson_level")}`,
+        p_preferred_time: `${data.getAll("lesson_day").join("·")} ${data.getAll("lesson_part").join("·")}`,
         p_message: text("lesson_message"),
         p_consent: data.get("consent") === "on" && data.get("consent_share") === "on",
         p_age_confirmed: data.get("age_confirmed") === "on",
@@ -233,7 +249,7 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
           },
           body: JSON.stringify(result)
         });
-        if (!response.ok) throw new Error("submit failed");
+        if (!response.ok) throw new Error((await response.json().catch(() => null))?.message || "submit failed");
         const submitted = responseRecord(await response.json());
         if (artistHandle && submitted && typeof submitted.request_id === "string" && typeof submitted.notification_token === "string") {
           fetch(`${SUPABASE_URL}/functions/v1/notify-booking-request`, {
@@ -254,8 +270,10 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
         form.classList.add("hidden");
         lead.classList.add("hidden");
         document.querySelector("#success").classList.remove("hidden");
-      } catch {
-        statusElement.textContent = "문의를 보내지 못했어요. 입력한 내용을 확인하고 잠시 뒤 다시 시도해 주세요.";
+      } catch (error) {
+        statusElement.textContent = error.message === "Message not allowed" ? "욕설이 있으면 보낼 수 없어요."
+          : error.message === "Musician unavailable" ? "이 연주자에게는 문의할 수 없어요."
+          : "문의를 보내지 못했어요. 입력한 내용을 확인하고 잠시 뒤 다시 시도해 주세요.";
         submitButton.disabled = false;
       }
     });

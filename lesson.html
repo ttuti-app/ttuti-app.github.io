@@ -25,6 +25,12 @@ header{padding:18px 20px 14px;border-bottom:1px solid #DDE1EA}
 .m time{display:block;font-size:13px;color:#5E6372;margin:4px 4px 0}
 .me{align-self:flex-end;text-align:right}.me p{background:#DDE5FD;text-align:left}
 .m button{border:0;background:none;padding:8px 4px;font-family:inherit;font-size:14px;color:#B3412C;cursor:pointer}
+.ask{border:1px solid #C3C9D6;border-radius:18px;padding:14px 16px;background:#fff;text-align:left}
+.ask dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}.ask dt{font-size:14px;line-height:24px;color:#5E6372}.ask dd{margin:0}
+.ask p{padding:0;background:none;border-radius:0}.ask dl+p{border-top:1px solid #DDE1EA;margin-top:12px;padding-top:12px}
+.top{display:flex;justify-content:space-between;align-items:center}.top button{border:0;background:none;margin:-12px -10px;padding:12px 10px;font-family:inherit;font-size:15px;color:#5E6372;cursor:pointer}
+dialog{border:0;border-radius:20px;padding:22px 20px 12px;width:min(340px,calc(100vw - 40px));color:#15171C}dialog::backdrop{background:rgba(21,23,28,.45)}
+dialog b{display:block;font-size:18px}dialog p{margin:4px 0 10px;font-size:15px;color:#5E6372}dialog button{display:block;width:100%;height:48px;border:0;border-top:1px solid #DDE1EA;background:none;font-family:inherit;font-size:16px;color:#15171C;cursor:pointer}
 .note{text-align:center;color:#5E6372;font-size:15px;padding:14px 0;flex:none}.note button{display:inline-block;margin-top:10px;border:1.5px solid #1D4FD8;border-radius:22px;height:44px;padding:0 20px;background:#fff;color:#1D4FD8;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
 form{display:flex;align-items:flex-end;gap:8px;padding:10px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #DDE1EA}
 textarea{flex:1;-webkit-appearance:none;appearance:none;height:46px;max-height:130px;border:1px solid #C3C9D6;border-radius:23px;padding:10px 16px;font-family:inherit;font-size:16px;line-height:1.5;color:#15171C;resize:none;margin:0}
@@ -40,11 +46,12 @@ textarea::placeholder{color:#737989;opacity:1}textarea:focus{outline:2px solid #
 <body>
 <div id="closed" class="room closed hidden"><div class="logo">뚜티</div><h1 id="closed-title">대화를 열 수 없어요</h1><p id="closed-text">링크를 다시 확인해 주세요.</p><div><button id="reopen" type="button" class="hidden">다시 열기</button></div></div>
 <main id="room" class="room hidden">
-<header><div class="logo">뚜티</div><div class="who"><span id="initial" class="face" aria-hidden="true"></span><img id="photo" class="face hidden" alt=""><div><b id="name"></b><span id="instruments"></span></div></div></header>
+<header><div class="top"><div class="logo">뚜티</div><button id="report" type="button">신고</button></div><div class="who"><span id="initial" class="face" aria-hidden="true"></span><img id="photo" class="face hidden" alt=""><div><b id="name"></b><span id="instruments"></span></div></div></header>
 <div id="talk" role="log" aria-live="polite"></div>
 <p id="status" role="status"></p>
 <form id="write"><textarea id="text" rows="1" maxlength="1000" placeholder="메시지" aria-label="메시지"></textarea><button class="send" type="submit" disabled>보내기</button></form>
 </main>
+<dialog id="reasons" aria-labelledby="reasons-title"><b id="reasons-title">무슨 일인가요?</b><p>신고하면 대화가 끝나요.</p><button type="button" value="abuse">욕설·괴롭힘</button><button type="button" value="spam">광고·사기</button><button type="button" value="inappropriate">부적절한 내용</button><button type="button" value="">취소</button></dialog>
 <script>
 const SUPABASE_URL = "https://wdwuejsjkbsvqnvzfqek.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_2QysoJ-AKvvUWBS94y4bdg_tn4k1cm6";
@@ -74,6 +81,17 @@ function bubble(body, mine, created, failed) {
   if (failed) { const again = make("button", "보내지 못했어요 · 다시 보내기"); again.type = "button"; again.onclick = () => deliver(failed); box.append(again); }
   return box;
 }
+// 버튼으로 고른 문의는 "취미 · 처음이에요"로 온다. 예전 문의는 적힌 그대로 보여 준다.
+function inquiry() {
+  const picked = /^(취미|입시|전공) · (처음이에요|배워 봤어요)$/.exec(room.goal || "");
+  const rows = picked ? [["목적", picked[1]], ["경험", picked[2]], ["되는 시간", room.preferred_time]] : [["배우고 싶은 것", room.goal], ["되는 시간", room.preferred_time]];
+  const box = make("div", "", "m me"), card = make("div", "", "ask"), table = make("dl");
+  rows.filter(row => row[1]).forEach(row => table.append(make("dt", row[0]), make("dd", row[1])));
+  card.append(table);
+  if (room.message) card.append(make("p", room.message));
+  box.append(card, make("time", timeText(room.created_at)));
+  return box;
+}
 function draw() {
   const key = JSON.stringify([room, waiting.map(line => [line.body, line.failed])]);
   if (key === drawn) return;
@@ -85,7 +103,7 @@ function draw() {
     card.append(make("small", "첫 레슨"), make("b", `${dayText(room.lesson_starts_at)} ${timeText(room.lesson_starts_at)}`));
     const save = make("button", "내 달력에 넣기"); save.type = "button"; save.onclick = saveCalendar; card.append(save); nodes.push(card);
   }
-  nodes.push(bubble([room.goal, room.preferred_time, room.message].filter(Boolean).join("\n"), true, room.created_at));
+  nodes.push(inquiry());
   room.messages.forEach(line => nodes.push(bubble(line.body, line.from_student, line.created_at)));
   waiting.forEach(line => nodes.push(bubble(line.body, true, line.created_at, line.failed && line)));
   if (!room.messages.some(line => !line.from_student)) {
@@ -144,7 +162,11 @@ async function deliver(line) {
     fetch(`${SUPABASE_URL}/functions/v1/notify-booking-request`, { method: "POST", headers: HEADERS, keepalive: true, body: JSON.stringify({ chat_token: token, message_id: line.id }) }).catch(() => {});
     await open();
   } catch (error) {
-    if (error.message === "Message limit reached") {
+    if (error.message === "Message not allowed") {
+      waiting = waiting.filter(item => item !== line);
+      if (!$("text").value) { $("text").value = line.body; resize(); }
+      $("status").textContent = "욕설이 있으면 보낼 수 없어요.";
+    } else if (error.message === "Message limit reached") {
       waiting = waiting.filter(item => item !== line);
       if (!$("text").value) { $("text").value = line.body; resize(); }
       $("status").textContent = room.messages.some(item => !item.from_student) ? "오늘은 더 보낼 수 없어요." : "답이 온 뒤에 더 보낼 수 있어요.";
@@ -162,6 +184,18 @@ $("write").addEventListener("submit", event => {
   if (!body || !room) return;
   field.value = ""; resize(); field.focus();
   const line = { body, created_at: new Date().toISOString() }; waiting.push(line); deliver(line);
+});
+$("report").addEventListener("click", () => $("reasons").showModal());
+$("reasons").addEventListener("click", async event => {
+  const choice = event.target.closest("button");
+  if (!choice) return;
+  $("reasons").close();
+  if (!choice.value) return;
+  try {
+    if (!await rpc("report_lesson_chat", { p_token: token, p_reason: choice.value })) throw new Error("unavailable");
+    fetch(`${SUPABASE_URL}/functions/v1/notify-booking-request`, { method: "POST", headers: HEADERS, keepalive: true, body: JSON.stringify({ report: true }) }).catch(() => {});
+    room = null; stop("신고했어요", "대화를 끝냈어요. 뚜티가 확인할게요.");
+  } catch { $("status").textContent = "신고하지 못했어요. 잠시 뒤 다시 해 주세요."; }
 });
 $("reopen").addEventListener("click", open);
 addEventListener("hashchange", () => { token = readToken(); room = null; waiting = []; drawn = ""; $("room").classList.add("hidden"); open(); });

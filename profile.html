@@ -58,7 +58,7 @@ footer{margin-top:44px;font-size:14px;color:#5E6372}footer a{color:#5E6372}
 <div id="video" class="video hidden"></div>
 <div id="sections"></div>
 </article>
-<footer><a href="privacy.html">개인정보 처리방침</a></footer>
+<footer><a href="privacy.html">개인정보 처리방침</a> · <a id="report" href="mailto:ttu.t.app@gmail.com">신고</a></footer>
 </main>
 <div id="ask" class="ask hidden"><a href="request.html">문의하기</a></div>
 <script>
@@ -151,6 +151,7 @@ async function load() {
   const theme = query.get("theme");
   if (["black", "purple", "pink", "mint"].includes(theme)) document.documentElement.dataset.theme = theme;
   if (!/^[A-Za-z0-9_]{3,20}$/.test(handle)) { $("message").textContent = "연주자가 보낸 링크로 열어 주세요"; return; }
+  $("report").href = `mailto:ttu.t.app@gmail.com?subject=${encodeURIComponent(`프로필 신고: ${handle}`)}`;
   document.querySelector("#ask a").href = `request.html?artist=${encodeURIComponent(handle)}`;
   try {
     const params = new URLSearchParams({ select: "handle,display_name,instruments,genres,region,ensemble,event_types,career,honors,work_links,minimum_fee,maximum_fee,bio,photo_path,accepts_performance,accepts_lesson", handle: `eq.${handle}`, search_public: "eq.true", limit: "1" });
