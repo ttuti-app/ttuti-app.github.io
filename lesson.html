@@ -48,7 +48,7 @@ textarea::placeholder{color:#737989;opacity:1}textarea:focus{outline:2px solid #
 <script>
 const SUPABASE_URL = "https://wdwuejsjkbsvqnvzfqek.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_2QysoJ-AKvvUWBS94y4bdg_tn4k1cm6";
-const EMAIL_READY = false;
+const EMAIL_READY = true;
 const HEADERS = { apikey: PUBLISHABLE_KEY, Authorization: `Bearer ${PUBLISHABLE_KEY}`, "Content-Type": "application/json" };
 const $ = id => document.getElementById(id);
 const readToken = () => (location.hash.match(/^#t=([0-9a-f]{64})$/) || [])[1] || null;
