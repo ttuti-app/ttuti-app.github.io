@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>뚜티 공연 문의</title>
+<title>뚜티 문의</title>
 <style>
 @font-face{font-family:"Black Han Sans";src:url("assets/BlackHanSans-Regular.ttf") format("truetype");font-display:swap}
 :root{color-scheme:light}*{box-sizing:border-box;min-width:0}
@@ -41,43 +41,57 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
 .send:disabled{background:#8C9BC4;cursor:default}.send:focus-visible{outline:3px solid #15171C;outline-offset:3px}
 .status{font-size:15px;color:#5E6372;margin:12px 0 0;min-height:24px}
 .done{padding:44px 0 72px}.done h2{font-size:27px}.done p{margin:10px 0 0}
+.kinds{display:flex;gap:10px;padding:28px 0 0}
+.kinds label{flex:1;position:relative;cursor:pointer}.kinds input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.kinds span{display:flex;align-items:center;justify-content:center;height:48px;border:1px solid #C3C9D6;border-radius:24px;font-weight:700}
+.kinds input:checked+span{background:#1D4FD8;border-color:#1D4FD8;color:#fff}.kinds input:focus-visible+span{outline:3px solid #15171C;outline-offset:3px}
 .hidden{display:none!important}.honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 @media(max-width:340px){.two{grid-template-columns:1fr;gap:0}}
 </style>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="뚜티">
-<meta property="og:title" content="뚜티 공연 문의">
-<meta property="og:description" content="날짜와 내용을 알려 주세요">
+<meta property="og:title" content="뚜티 문의">
+<meta property="og:description" content="연주자에게 바로 전달돼요">
 <meta property="og:image" content="https://ttuti-app.github.io/assets/share-request.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="날짜와 내용을 알려 주세요">
+<meta name="description" content="연주자에게 바로 전달돼요">
 </head>
 <body>
-<header class="rqh"><div class="rq"><div class="t"><a id="back" href="profile.html" class="hidden">프로필로 돌아가기</a><h1>공연 문의</h1><p id="lead">연주자에게 바로 전달돼요. 답은 이메일로 받아요.</p></div><img src="assets/ttuti-walk-white.png" alt="뚜티"></div></header>
+<header class="rqh"><div class="rq"><div class="t"><a id="back" href="profile.html" class="hidden">프로필로 돌아가기</a><h1>문의하기</h1><p id="lead">연주자에게 바로 전달돼요. 답은 이메일로 받아요.</p></div><img src="assets/ttuti-walk-white.png" alt="뚜티"></div></header>
 <main class="rq">
-<div id="closed" class="done hidden"><h2>연주자의 링크로 열어 주세요</h2><p>문의는 연주자의 뚜티 프로필에서 보낼 수 있어요.</p></div>
+<div id="closed" class="done hidden"><h2 id="closed-title">연주자의 링크로 열어 주세요</h2><p id="closed-text">문의는 연주자의 뚜티 프로필에서 보낼 수 있어요.</p></div>
 <form id="booking-form" class="hidden">
 <label class="honeypot" aria-hidden="true">회사 웹사이트<input name="website" tabindex="-1" autocomplete="off"></label>
-<fieldset><legend>행사</legend>
+<div id="kinds" class="kinds hidden" role="radiogroup" aria-label="문의 종류">
+<label><input type="radio" name="kind" value="performance"><span>공연·협업</span></label>
+<label><input type="radio" name="kind" value="lesson"><span>레슨</span></label>
+</div>
+<fieldset data-kind="performance"><legend>행사</legend>
 <label class="f"><span>행사 종류</span><select name="event_type" required><option value="">불러오는 중</option></select></label>
 <div class="two"><label class="f"><span>날짜</span><input name="event_date" type="date" required></label><label class="f"><span>시작 시간</span><input name="start_time" type="time" required></label></div>
 <label class="f"><span>장소</span><input name="location" maxlength="200" placeholder="서울 종로구, 또는 행사장 이름" required></label>
 </fieldset>
-<fieldset><legend>연주</legend>
+<fieldset data-kind="performance"><legend>연주</legend>
 <label class="f" id="f-lineup"><span>원하는 곡이나 편성</span><input name="desired_lineup" maxlength="240" placeholder="독주 30분, 현악 4중주" required></label>
 <label class="f" id="f-budget"><span>예산</span><select name="budget_range"><option value="">아직 정하지 않음</option><option>30만원 미만</option><option>30만~50만원</option><option>50만~100만원</option><option>100만~200만원</option><option>200만원 이상</option></select></label>
 <label class="f"><span>참고할 내용<i>선택</i></span><textarea name="message" maxlength="2000" placeholder="행사 분위기, 참석 인원, 듣고 싶은 곡"></textarea></label>
 </fieldset>
+<fieldset data-kind="lesson"><legend>레슨</legend>
+<label class="f"><span>배우고 싶은 것</span><input name="lesson_goal" maxlength="240" placeholder="거문고를 처음 배워요" required></label>
+<label class="f"><span>원하는 요일과 시간</span><input name="lesson_time" maxlength="200" placeholder="토요일 오후" required></label>
+<label class="f"><span>더 알리고 싶은 내용<i>선택</i></span><textarea name="lesson_message" maxlength="2000" placeholder="배운 기간, 원하는 장소, 악기가 있는지"></textarea></label>
+</fieldset>
 <fieldset><legend>연락처</legend>
-<label class="f"><span>담당자 이름</span><input name="contact_name" maxlength="80" autocomplete="name" required></label>
+<label class="f"><span>이름</span><input name="contact_name" maxlength="80" autocomplete="name" required></label>
 <label class="f"><span>이메일</span><input name="contact_email" type="email" maxlength="254" autocomplete="email" required></label>
 <label class="f"><span>전화번호<i>선택</i></span><input name="contact_phone" type="tel" maxlength="40" autocomplete="tel"></label>
-<label class="f"><span>기관·회사 이름<i>선택</i></span><input name="organization_name" maxlength="120" autocomplete="organization"></label>
+<label class="f" id="f-organization"><span>기관·회사 이름<i>선택</i></span><input name="organization_name" maxlength="120" autocomplete="organization"></label>
 </fieldset>
-<label class="agree"><input name="consent" type="checkbox" required><span>공연 문의를 처리하기 위한 개인정보 수집·이용에 동의합니다. <a href="privacy.html">개인정보 처리방침</a></span></label>
-<label class="agree"><input name="consent_share" type="checkbox" required><span>담당자 이름, 이메일, 연락처, 기관명과 행사 내용을 이 연주자에게 전달하는 데 동의합니다. 공연과 정산이 끝날 때까지 이용돼요.</span></label>
+<label class="agree"><input name="consent" type="checkbox" required><span>문의를 처리하기 위한 개인정보 수집·이용에 동의합니다. <a href="privacy.html">개인정보 처리방침</a></span></label>
+<label class="agree"><input name="consent_share" type="checkbox" required><span id="share-text"></span></label>
+<label class="agree" id="f-age"><input name="age_confirmed" type="checkbox" required><span>만 14세 이상이에요. 14세 미만은 보호자가 보내 주세요.</span></label>
 <button id="submit-button" class="send" type="submit">문의 보내기</button>
 <p id="status" class="status" role="status" aria-live="polite"></p>
 </form>
@@ -95,21 +109,52 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
     const artistHandle = /^[A-Za-z0-9_]{3,20}$/u.test(artistValue) ? artistValue : null;
     const lead = document.querySelector("#lead");
     const closed = document.querySelector("#closed");
+    const shareText = {
+      performance: "이름, 이메일, 연락처, 기관명과 행사 내용을 이 연주자에게 전달하는 데 동의합니다. 공연과 정산이 끝날 때까지 이용돼요.",
+      lesson: "이름, 이메일, 연락처와 레슨 내용을 이 연주자에게 전달하는 데 동의합니다. 레슨 상담이 끝날 때까지 이용돼요."
+    };
+    let kind = "performance", catalogReady = false, catalogFailed = "";
+    // 숨긴 칸은 꺼서 필수 확인과 전송에서 빠지게 한다. 적은 내용은 남는다.
+    function setKind(next) {
+      kind = next;
+      form.querySelectorAll("fieldset[data-kind]").forEach(area => {
+        const shown = area.dataset.kind === kind;
+        area.disabled = !shown;
+        area.classList.toggle("hidden", !shown);
+      });
+      document.querySelector("#f-organization").classList.toggle("hidden", kind === "lesson");
+      document.querySelector("#f-age").classList.toggle("hidden", kind !== "lesson");
+      form.elements.age_confirmed.disabled = kind !== "lesson";
+      form.elements.kind.value = kind;
+      document.querySelector("#share-text").textContent = shareText[kind];
+      statusElement.textContent = "";
+      submitButton.disabled = kind === "performance" && !catalogReady;
+      if (kind === "performance" && catalogFailed) statusElement.textContent = catalogFailed;
+    }
+    form.elements.kind.forEach(choice => choice.addEventListener("change", () => setKind(choice.value)));
     // 연주자를 고르지 않은 문의는 받지 않는다.
     async function openForm() {
-      const stop = () => { lead.classList.add("hidden"); closed.classList.remove("hidden"); };
+      const stop = (title, text) => {
+        if (title) { document.querySelector("#closed-title").textContent = title; document.querySelector("#closed-text").textContent = text; }
+        lead.classList.add("hidden"); closed.classList.remove("hidden");
+      };
       if (!artistHandle) return stop();
       const back = document.querySelector("#back");
       back.href = `profile.html?u=${encodeURIComponent(artistHandle)}`;
       back.classList.remove("hidden");
       try {
-        const query = new URLSearchParams({ select: "display_name", handle: `eq.${artistHandle}`, search_public: "eq.true", limit: "1" });
+        const query = new URLSearchParams({ select: "display_name,accepts_performance,accepts_lesson", handle: `eq.${artistHandle}`, search_public: "eq.true", limit: "1" });
         const response = await fetch(`${SUPABASE_URL}/rest/v1/public_profiles?${query}`, { headers: { apikey: PUBLISHABLE_KEY, Authorization: `Bearer ${PUBLISHABLE_KEY}` } });
         if (!response.ok) throw new Error("profile unavailable");
         const rows = await response.json();
         if (!rows.length) return stop();
+        const open = [rows[0].accepts_performance && "performance", rows[0].accepts_lesson && "lesson"].filter(Boolean);
+        if (!open.length) return stop("지금은 문의를 받지 않아요", "나중에 다시 확인해 주세요.");
+        const wanted = new URLSearchParams(location.search).get("kind");
+        document.querySelector("#kinds").classList.toggle("hidden", open.length < 2);
+        setKind(open.includes(wanted) ? wanted : open[0]);
         if (rows[0].display_name) lead.textContent = `${rows[0].display_name} 님에게 바로 전달돼요. 답은 이메일로 받아요.`;
-      } catch { /* 이름을 못 불러와도 문의는 보낼 수 있다. */ }
+      } catch { return stop("지금은 열 수 없어요", "잠시 뒤 다시 열어 주세요."); }
       form.classList.remove("hidden");
     }
     openForm();
@@ -125,11 +170,13 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
         if (!Array.isArray(catalog.eventTypes) || catalog.eventTypes.length === 0) throw new Error("catalog unavailable");
         eventTypeSelect.replaceChildren(new Option("선택해 주세요", ""));
         catalog.eventTypes.forEach(eventType => eventTypeSelect.add(new Option(eventType, eventType)));
-        submitButton.disabled = false;
+        catalogReady = true;
+        if (kind === "performance") submitButton.disabled = false;
       })
       .catch(() => {
         eventTypeSelect.replaceChildren(new Option("불러오지 못했어요", ""));
-        statusElement.textContent = "행사 종류를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.";
+        catalogFailed = "행사 종류를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.";
+        if (kind === "performance") statusElement.textContent = catalogFailed;
       });
 
     function responseRecord(value) {
@@ -139,13 +186,26 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
 
     form.addEventListener("submit", async event => {
       event.preventDefault();
-      await catalogLoaded;
+      if (kind === "performance") await catalogLoaded;
       if (submitButton.disabled || !artistHandle) return;
       if (!form.reportValidity()) return;
       statusElement.textContent = "보내는 중";
       submitButton.disabled = true;
       const data = new FormData(form);
-      const result = {
+      const text = name => String(data.get(name) ?? "").trim();
+      const lesson = kind === "lesson";
+      const result = lesson ? {
+        p_contact_name: text("contact_name"),
+        p_contact_email: text("contact_email"),
+        p_contact_phone: text("contact_phone") || null,
+        p_goal: text("lesson_goal"),
+        p_preferred_time: text("lesson_time"),
+        p_message: text("lesson_message"),
+        p_consent: data.get("consent") === "on" && data.get("consent_share") === "on",
+        p_age_confirmed: data.get("age_confirmed") === "on",
+        p_artist_handle: artistHandle,
+        p_website: String(data.get("website") ?? "")
+      } : {
         p_organization_name: String(data.get("organization_name") ?? "").trim() || null,
         p_contact_name: String(data.get("contact_name") ?? "").trim(),
         p_contact_email: String(data.get("contact_email") ?? "").trim(),
@@ -162,7 +222,7 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
         p_website: String(data.get("website") ?? "")
       };
       try {
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_public_booking_request`, {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${lesson ? "submit_public_lesson_inquiry" : "submit_public_booking_request"}`, {
           method: "POST",
           headers: {
             apikey: PUBLISHABLE_KEY,
