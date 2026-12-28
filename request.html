@@ -52,7 +52,7 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
 <meta property="og:site_name" content="뚜티">
 <meta property="og:title" content="뚜티 문의">
 <meta property="og:description" content="연주자에게 바로 전달돼요">
-<meta property="og:image" content="https://ttuti-app.github.io/assets/share-request.png">
+<meta property="og:image" content="https://ttuti.kr/assets/share-request.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -86,7 +86,7 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
 <fieldset><legend>연락처</legend>
 <label class="f"><span>이름</span><input name="contact_name" maxlength="80" autocomplete="name" required></label>
 <label class="f"><span>이메일</span><input name="contact_email" type="email" maxlength="254" autocomplete="email" required></label>
-<label class="f"><span>전화번호<i>선택</i></span><input name="contact_phone" type="tel" maxlength="40" autocomplete="tel"></label>
+<label class="f" id="f-phone"><span>전화번호<i>선택</i></span><input name="contact_phone" type="tel" maxlength="40" autocomplete="tel"></label>
 <label class="f" id="f-organization"><span>기관·회사 이름<i>선택</i></span><input name="organization_name" maxlength="120" autocomplete="organization"></label>
 </fieldset>
 <label class="agree"><input name="consent" type="checkbox" required><span>문의를 처리하기 위한 개인정보 수집·이용에 동의합니다. <a href="privacy.html">개인정보 처리방침</a></span></label>
@@ -111,9 +111,9 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
     const closed = document.querySelector("#closed");
     const shareText = {
       performance: "이름, 이메일, 연락처, 기관명과 행사 내용을 이 연주자에게 전달하는 데 동의합니다. 공연과 정산이 끝날 때까지 이용돼요.",
-      lesson: "이름, 이메일, 연락처와 레슨 내용을 이 연주자에게 전달하는 데 동의합니다. 레슨 상담이 끝날 때까지 이용돼요."
+      lesson: "이름과 레슨 내용을 이 연주자에게 전달하는 데 동의합니다. 이메일은 연주자에게 보이지 않아요."
     };
-    let kind = "performance", catalogReady = false, catalogFailed = "";
+    let kind = "performance", artistName = "", catalogReady = false, catalogFailed = "";
     // 숨긴 칸은 꺼서 필수 확인과 전송에서 빠지게 한다. 적은 내용은 남는다.
     function setKind(next) {
       kind = next;
@@ -123,6 +123,8 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
         area.classList.toggle("hidden", !shown);
       });
       document.querySelector("#f-organization").classList.toggle("hidden", kind === "lesson");
+      document.querySelector("#f-phone").classList.toggle("hidden", kind === "lesson");
+      lead.textContent = `${artistName ? `${artistName} 님` : "연주자"}에게 바로 전달돼요. ${kind === "lesson" ? "답은 대화방으로 와요." : "답은 이메일로 받아요."}`;
       document.querySelector("#f-age").classList.toggle("hidden", kind !== "lesson");
       form.elements.age_confirmed.disabled = kind !== "lesson";
       form.elements.kind.value = kind;
@@ -150,10 +152,10 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
         if (!rows.length) return stop();
         const open = [rows[0].accepts_performance && "performance", rows[0].accepts_lesson && "lesson"].filter(Boolean);
         if (!open.length) return stop("지금은 문의를 받지 않아요", "나중에 다시 확인해 주세요.");
+        artistName = rows[0].display_name || "";
         const wanted = new URLSearchParams(location.search).get("kind");
         document.querySelector("#kinds").classList.toggle("hidden", open.length < 2);
         setKind(open.includes(wanted) ? wanted : open[0]);
-        if (rows[0].display_name) lead.textContent = `${rows[0].display_name} 님에게 바로 전달돼요. 답은 이메일로 받아요.`;
       } catch { return stop("지금은 열 수 없어요", "잠시 뒤 다시 열어 주세요."); }
       form.classList.remove("hidden");
     }
@@ -197,7 +199,7 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
       const result = lesson ? {
         p_contact_name: text("contact_name"),
         p_contact_email: text("contact_email"),
-        p_contact_phone: text("contact_phone") || null,
+        p_contact_phone: null,
         p_goal: text("lesson_goal"),
         p_preferred_time: text("lesson_time"),
         p_message: text("lesson_message"),
@@ -241,8 +243,13 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
               Authorization: `Bearer ${PUBLISHABLE_KEY}`,
               "Content-Type": "application/json"
             },
-            body: JSON.stringify({ request_id: submitted.request_id, notification_token: submitted.notification_token })
+            body: JSON.stringify({ request_id: submitted.request_id, notification_token: submitted.notification_token }),
+            keepalive: true
           }).catch(() => {});
+        }
+        if (lesson && /^[0-9a-f]{64}$/u.test(submitted?.chat_token ?? "")) {
+          location.replace(`lesson.html#t=${submitted.chat_token}`);
+          return;
         }
         form.classList.add("hidden");
         lead.classList.add("hidden");

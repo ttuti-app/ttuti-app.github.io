@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>뚜티 레슨 문의</title>
+<style>
+@font-face{font-family:"Black Han Sans";src:url("assets/BlackHanSans-Regular.ttf") format("truetype");font-display:swap}
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:#15171C;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.room{max-width:640px;height:100vh;height:100dvh;margin:0 auto;display:flex;flex-direction:column}
+header{padding:18px 20px 14px;border-bottom:1px solid #DDE1EA}
+.logo{font-family:"Black Han Sans",sans-serif;font-size:20px;color:#1D4FD8;line-height:1}
+.who{display:flex;align-items:center;gap:12px;margin-top:14px}
+.face{width:44px;height:44px;border-radius:50%;flex:none;background:#DDE5FD;color:#1D4FD8;display:flex;align-items:center;justify-content:center;font-family:"Black Han Sans",sans-serif;font-size:19px;object-fit:cover}
+.who b{display:block;font-size:18px;line-height:1.3}.who div span{font-size:14px;color:#5E6372}
+#talk{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.lesson{border:1.5px solid #1D4FD8;border-radius:20px;padding:14px 18px;flex:none}
+.lesson small{display:block;font-size:14px;color:#5E6372}.lesson b{display:block;font-size:19px;margin-top:2px}
+.lesson button{border:0;background:none;padding:12px 0 2px;font-family:inherit;font-size:15px;font-weight:700;color:#1D4FD8;cursor:pointer}
+.m{max-width:82%;align-self:flex-start;flex:none}.m p{margin:0;padding:10px 14px;border-radius:18px;background:#F1F2F5;white-space:pre-wrap}
+.m time{display:block;font-size:13px;color:#5E6372;margin:4px 4px 0}
+.me{align-self:flex-end;text-align:right}.me p{background:#DDE5FD;text-align:left}
+.m button{border:0;background:none;padding:8px 4px;font-family:inherit;font-size:14px;color:#B3412C;cursor:pointer}
+.note{text-align:center;color:#5E6372;font-size:15px;padding:14px 0;flex:none}.note button{display:inline-block;margin-top:10px;border:1.5px solid #1D4FD8;border-radius:22px;height:44px;padding:0 20px;background:#fff;color:#1D4FD8;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+form{display:flex;align-items:flex-end;gap:8px;padding:10px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #DDE1EA}
+textarea{flex:1;-webkit-appearance:none;appearance:none;height:46px;max-height:130px;border:1px solid #C3C9D6;border-radius:23px;padding:10px 16px;font-family:inherit;font-size:16px;line-height:1.5;color:#15171C;resize:none;margin:0}
+textarea::placeholder{color:#737989;opacity:1}textarea:focus{outline:2px solid #1D4FD8;border-color:#1D4FD8}
+.send{height:46px;padding:0 18px;border:0;border-radius:23px;background:#1D4FD8;color:#fff;font-family:inherit;font-size:16px;font-weight:700;flex:none;cursor:pointer}
+.send:disabled{background:#8C9BC4;cursor:default}button:focus-visible{outline:3px solid #15171C;outline-offset:2px}
+#status{margin:0;padding:0 20px;font-size:14px;color:#B3412C}
+.closed{padding:60px 20px}.closed h1{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:27px;margin:20px 0 8px;line-height:1.25}.closed p{margin:0}
+.closed button{margin-top:18px;height:48px;border:0;border-radius:24px;padding:0 24px;background:#1D4FD8;color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="closed" class="room closed hidden"><div class="logo">뚜티</div><h1 id="closed-title">대화를 열 수 없어요</h1><p id="closed-text">링크를 다시 확인해 주세요.</p><div><button id="reopen" type="button" class="hidden">다시 열기</button></div></div>
+<main id="room" class="room hidden">
+<header><div class="logo">뚜티</div><div class="who"><span id="initial" class="face" aria-hidden="true"></span><img id="photo" class="face hidden" alt=""><div><b id="name"></b><span id="instruments"></span></div></div></header>
+<div id="talk" role="log" aria-live="polite"></div>
+<p id="status" role="status"></p>
+<form id="write"><textarea id="text" rows="1" maxlength="1000" placeholder="메시지" aria-label="메시지"></textarea><button class="send" type="submit" disabled>보내기</button></form>
+</main>
+<script>
+const SUPABASE_URL = "https://wdwuejsjkbsvqnvzfqek.supabase.co";
+const PUBLISHABLE_KEY = "sb_publishable_2QysoJ-AKvvUWBS94y4bdg_tn4k1cm6";
+// 메일 발송을 연결하면 true로 바꾼다.
+const EMAIL_READY = false;
+const HEADERS = { apikey: PUBLISHABLE_KEY, Authorization: `Bearer ${PUBLISHABLE_KEY}`, "Content-Type": "application/json" };
+const $ = id => document.getElementById(id);
+const readToken = () => (location.hash.match(/^#t=([0-9a-f]{64})$/) || [])[1] || null;
+let token = readToken(), room = null, waiting = [], drawn = "", busy = false;
+
+async function rpc(name, body) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, { method: "POST", headers: HEADERS, body: JSON.stringify(body) });
+  const result = await response.json().catch(() => null);
+  if (!response.ok) { const error = new Error(result?.message || "failed"); error.known = Boolean(result?.message); throw error; }
+  return result;
+}
+function stop(title, text, retry) {
+  $("closed-title").textContent = title; $("closed-text").textContent = text;
+  $("reopen").classList.toggle("hidden", !retry);
+  $("room").classList.add("hidden"); $("closed").classList.remove("hidden");
+}
+const timeText = value => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "numeric", minute: "2-digit" }).format(new Date(value));
+const dayText = value => new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", weekday: "long" }).format(new Date(value));
+function make(tag, text, className) { const node = document.createElement(tag); if (text) node.textContent = text; if (className) node.className = className; return node; }
+function bubble(body, mine, created, failed) {
+  const box = make("div", "", mine ? "m me" : "m");
+  box.append(make("p", body), make("time", timeText(created)));
+  if (failed) { const again = make("button", "보내지 못했어요 · 다시 보내기"); again.type = "button"; again.onclick = () => deliver(failed); box.append(again); }
+  return box;
+}
+function draw() {
+  const key = JSON.stringify([room, waiting.map(line => [line.body, line.failed])]);
+  if (key === drawn) return;
+  drawn = key;
+  const talk = $("talk"), atEnd = talk.scrollHeight - talk.scrollTop - talk.clientHeight < 80;
+  const nodes = [];
+  if (room.lesson_starts_at) {
+    const card = make("div", "", "lesson");
+    card.append(make("small", "첫 레슨"), make("b", `${dayText(room.lesson_starts_at)} ${timeText(room.lesson_starts_at)}`));
+    const save = make("button", "내 달력에 넣기"); save.type = "button"; save.onclick = saveCalendar; card.append(save); nodes.push(card);
+  }
+  nodes.push(bubble([room.goal, room.preferred_time, room.message].filter(Boolean).join("\n"), true, room.created_at));
+  room.messages.forEach(line => nodes.push(bubble(line.body, line.from_student, line.created_at)));
+  waiting.forEach(line => nodes.push(bubble(line.body, true, line.created_at, line.failed && line)));
+  if (!room.messages.some(line => !line.from_student)) {
+    const note = make("div", "문의를 보냈어요", "note");
+    if (EMAIL_READY) note.append(make("br"), "답이 오면 이메일로 알려 드려요");
+    else {
+      note.append(make("br"), "답은 이 화면으로 와요. 링크를 저장해 두세요", make("br"));
+      const copy = make("button", "링크 복사"); copy.type = "button";
+      copy.onclick = async () => { try { await navigator.clipboard.writeText(location.href); copy.textContent = "복사했어요"; } catch { copy.textContent = "주소창의 주소를 복사해 주세요"; } };
+      note.append(copy);
+    }
+    nodes.push(note);
+  }
+  talk.replaceChildren(...nodes);
+  if (atEnd || waiting.length) talk.scrollTop = talk.scrollHeight;
+}
+function saveCalendar() {
+  const start = new Date(room.lesson_starts_at), stamp = date => date.toISOString().replace(/[-:]|\.\d{3}/g, "");
+  const title = `${room.musician_name} 첫 레슨`.replace(/[\\;,]/g, "\\$&").replace(/\s+/g, " ");
+  const file = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ttuti//lesson//KO", "BEGIN:VEVENT", `UID:${start.getTime()}-lesson@ttuti.kr`, `DTSTAMP:${stamp(new Date())}`,
+    `DTSTART:${stamp(start)}`, `DTEND:${stamp(new Date(start.getTime() + 3600000))}`, `SUMMARY:${title}`, "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
+  const link = document.createElement("a"); link.href = URL.createObjectURL(new Blob([file], { type: "text/calendar;charset=utf-8" })); link.download = "lesson.ics";
+  document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+async function open() {
+  if (!token) return stop("대화를 열 수 없어요", "링크를 다시 확인해 주세요.");
+  if (busy) return;
+  busy = true;
+  const asked = token;
+  try {
+    const next = await rpc("open_lesson_chat", { p_token: asked });
+    if (asked !== token) return;
+    if (!next) { room = null; return stop("대화가 끝났어요", "다시 문의하려면 연주자의 프로필에서 보내 주세요."); }
+    const first = !room;
+    room = next;
+    const got = new Set(room.messages.map(line => line.id)); waiting = waiting.filter(line => !got.has(line.id));
+    if (first) {
+      $("name").textContent = room.musician_name; $("instruments").textContent = (room.instruments || []).join(" · ");
+      $("initial").textContent = [...(room.musician_name || "뚜")][0];
+      if (room.photo_path) {
+        const photo = $("photo");
+        photo.onload = () => { photo.classList.remove("hidden"); $("initial").classList.add("hidden"); };
+        photo.src = `${SUPABASE_URL}/storage/v1/object/public/profile-photos/${room.photo_path.split("/").map(encodeURIComponent).join("/")}`;
+      }
+      $("closed").classList.add("hidden"); $("room").classList.remove("hidden");
+    }
+    draw();
+  } catch { if (!room) stop("지금은 열 수 없어요", "잠시 뒤 다시 열어 주세요.", true); }
+  finally { busy = false; }
+}
+async function deliver(line) {
+  if (line.sending) return;
+  line.failed = false; line.sending = true; $("status").textContent = ""; draw();
+  try {
+    line.id = await rpc("send_lesson_chat_message", { p_token: token, p_body: line.body });
+    fetch(`${SUPABASE_URL}/functions/v1/notify-booking-request`, { method: "POST", headers: HEADERS, keepalive: true, body: JSON.stringify({ chat_token: token, message_id: line.id }) }).catch(() => {});
+    await open();
+  } catch (error) {
+    if (error.message === "Message limit reached") {
+      waiting = waiting.filter(item => item !== line);
+      if (!$("text").value) { $("text").value = line.body; resize(); }
+      $("status").textContent = room.messages.some(item => !item.from_student) ? "오늘은 더 보낼 수 없어요." : "답이 온 뒤에 더 보낼 수 있어요.";
+    } else if (error.message === "Chat unavailable") { room = null; stop("대화가 끝났어요", "다시 문의하려면 연주자의 프로필에서 보내 주세요."); return; }
+    else line.failed = true;
+    draw();
+  } finally { line.sending = false; }
+}
+const field = $("text"), sendButton = document.querySelector(".send");
+function resize() { sendButton.disabled = !field.value.trim(); field.style.height = "46px"; field.style.height = `${Math.min(field.scrollHeight + 2, 130)}px`; }
+field.addEventListener("input", resize);
+$("write").addEventListener("submit", event => {
+  event.preventDefault();
+  const body = field.value.trim();
+  if (!body || !room) return;
+  field.value = ""; resize(); field.focus();
+  const line = { body, created_at: new Date().toISOString() }; waiting.push(line); deliver(line);
+});
+$("reopen").addEventListener("click", open);
+addEventListener("hashchange", () => { token = readToken(); room = null; waiting = []; drawn = ""; $("room").classList.add("hidden"); open(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && room) open(); });
+setInterval(() => { if (!document.hidden && room) open(); }, 8000);
+open();
+</script>
+</body>
+</html>
