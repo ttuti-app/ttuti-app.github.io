@@ -103,6 +103,7 @@ function times() {
   const ready = () => { send.disabled = poll.candidates.some(slot => typeof marks[slot.id] !== "boolean"); };
   poll.candidates.forEach(slot => {
     const set = make("fieldset", "", "slot"), name = make("legend"); name.append(day(slot.starts_at), make("br"), time(slot.starts_at));
+    if (Date.parse(slot.starts_at) <= Date.now()) { marks[slot.id] = false; set.append(name, make("p", "지난 시간이에요", "sub")); form.append(set); return; }
     const choices = make("div");
     [[true, "돼요"], [false, "안 돼요"]].forEach(([value, text]) => {
       const label = make("label"), input = make("input"); input.type = "radio"; input.name = slot.id; input.value = String(value); input.checked = marks[slot.id] === value;

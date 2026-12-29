@@ -90,11 +90,20 @@
       return new Intl.DateTimeFormat("ko-KR", { hour: "numeric", minute: "2-digit" }).format(date);
     }
 
+    function hasPassed(candidate) { return Date.parse(candidate.starts_at) <= Date.now(); }
+
     function addCandidate(candidate, index) {
       const fieldset = document.createElement("fieldset");
       const legend = document.createElement("legend");
       legend.textContent = `후보 ${index + 1} · ${formatDate(candidate.starts_at)}–${formatTime(candidate.ends_at)}`;
       fieldset.append(legend);
+      if (hasPassed(candidate)) {
+        const note = document.createElement("p");
+        note.textContent = "지난 시간이에요";
+        fieldset.append(note);
+        responseForm.append(fieldset);
+        return;
+      }
       const choices = document.createElement("div");
       choices.className = "choices";
       for (const [value, labelText] of [["true", "가능"], ["false", "불가"]]) {
@@ -160,6 +169,7 @@
       const message = document.querySelector("#form-message");
       const availability = {};
       for (const candidate of pollData.candidates) {
+        if (hasPassed(candidate)) { availability[candidate.id] = false; continue; }
         const selected = responseForm.querySelector(`input[name="${CSS.escape(candidate.id)}"]:checked`);
         if (!selected) { message.textContent = "모든 후보에 가능 또는 불가를 골라 주세요."; return; }
         availability[candidate.id] = selected.value === "true";
