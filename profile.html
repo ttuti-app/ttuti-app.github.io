@@ -154,11 +154,12 @@ async function load() {
   $("report").href = `mailto:ttu.t.app@gmail.com?subject=${encodeURIComponent(`프로필 신고: ${handle}`)}`;
   document.querySelector("#ask a").href = `request.html?artist=${encodeURIComponent(handle)}`;
   try {
-    const params = new URLSearchParams({ select: "handle,display_name,instruments,genres,region,ensemble,event_types,career,honors,work_links,minimum_fee,maximum_fee,bio,photo_path,accepts_performance,accepts_lesson", handle: `eq.${handle}`, search_public: "eq.true", limit: "1" });
+    const params = new URLSearchParams({ select: "handle,display_name,instruments,genres,region,ensemble,event_types,career,honors,work_links,minimum_fee,maximum_fee,bio,photo_path,accepts_performance,accepts_lesson", handle: `ilike.${handle.replace(/_/g, "\\_")}`, search_public: "eq.true", limit: "1" });
     const response = await fetch(`${projectURL}/rest/v1/public_profiles?${params}`, { headers });
     if (!response.ok) throw new Error("profile request failed");
     const rows = await response.json();
     if (!rows.length) { $("message").textContent = "공개된 프로필이 없어요"; return; }
+    document.querySelector("#ask a").href = `request.html?artist=${encodeURIComponent(rows[0].handle)}`;
     show(rows[0]);
     fetch(`${projectURL}/rest/v1/rpc/record_public_profile_view`, { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify({ p_handle: rows[0].handle, p_viewer_type: "unknown" }) }).catch(() => {});
   } catch { $("message").textContent = "지금은 열 수 없어요. 잠시 뒤 다시 열어 주세요"; }
