@@ -43,7 +43,7 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
 
 .tt-page { margin-bottom: 105px; padding-top: 20px; }
 .tt-grid { display:grid;grid-template-columns:30px repeat(7,minmax(0,1fr));align-items:center;gap:3px;text-align:center;font-size:13px }
-.tt-grid button { padding:0;min-height:34px;touch-action:none;background:white;border:1px solid #DDE1EA;border-radius:7px }
+.tt-grid button { padding:0;min-height:28px;touch-action:none;background:white;border:1px solid #DDE1EA;border-radius:7px }
 .tt-grid button[aria-pressed="true"] { background:#1D4FD8;border-color:#1D4FD8 }
 .tt-grid button:focus-visible { outline:2px solid #15171C;outline-offset:0 }
 .save-row { position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid #DDE1EA;padding:10px 0 max(10px,env(safe-area-inset-bottom));z-index:1 }
@@ -63,7 +63,7 @@ a:focus-visible{outline:3px solid #15171C;outline-offset:3px}
 <img src="assets/ttuti-walk-white.png" alt=""></div></header>
 <main class="rq tt-page">
 <h2 id="team"></h2><p id="member"></p>
-<p id="intro" hidden>되는 시간대를 누르거나 끌어서 표시하세요.</p>
+<p id="intro" hidden>되는 시간대를 누르거나 끌어서 표시하세요. 맨 아래 0시와 1시는 그날 밤이에요.</p>
 <div id="times" class="tt-grid" aria-label="주간 시간표"></div>
 <p id="status" role="status">초대 링크를 확인하고 있어요.</p>
 </main><div class="save-row"><div class="rq"><button class="send" id="save" type="button" disabled>저장</button></div></div>
@@ -91,12 +91,14 @@ function paint(button, state) {
 }
 function build() {
   grid.append(label(""), ...days.map(label));
-  for (let hour=10; hour<=22; hour++) {
-    grid.append(label(hour + "시"));
+  // 하루는 오전 6시부터 다음 날 새벽 2시까지. 24, 25는 그날 밤 12시와 1시다.
+  for (let hour=6; hour<=25; hour++) {
+    const name=hour<24 ? hour + "시" : hour===24 ? "밤 12시" : "밤 1시";
+    grid.append(label(hour%24 + "시"));
     days.forEach((day, index) => {
       const button=document.createElement("button");
-      button.type="button"; button.dataset.slot=index*24+hour;
-      button.setAttribute("aria-label", day + "요일 " + hour + "시");
+      button.type="button"; button.dataset.slot=(index*24+hour)%168;
+      button.setAttribute("aria-label", day + "요일 " + name);
       button.setAttribute("aria-pressed", String(selected.has(Number(button.dataset.slot))));
       button.addEventListener("click", event => {
         if (event.detail===0) paint(button, !selected.has(Number(button.dataset.slot)));
@@ -130,7 +132,7 @@ async function load() {
     document.querySelector("#team").textContent=row.team_name;
     document.querySelector("#member").textContent=row.member_name;
     for (const slot of row.slots || []) {
-      if (Number.isInteger(slot) && slot>=10 && slot<=166 && slot%24>=10 && slot%24<=22) selected.add(slot);
+      if (Number.isInteger(slot) && slot>=0 && slot<168) selected.add(slot);
     }
     build(); active=true; save.disabled=false;
     document.querySelector("#intro").hidden=false; status.textContent="";
